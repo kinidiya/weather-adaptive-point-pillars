@@ -1,0 +1,61 @@
+# Locked contract for every track. Change this only as a team.
+
+seed: 535
+source_split: val
+images_per_condition: 400
+
+# First matching rule wins, so each image is in one subset.
+condition_priority:
+  - name: nighttime
+    timeofday: night
+  - name: rainy
+    weather: rainy
+  - name: clear
+    weather: clear
+    timeofday: daytime
+  - name: other
+    require_defined_weather: true
+    require_defined_timeofday: true
+
+headline_classes:
+  - person
+  - bicycle
+  - car
+  - motorcycle
+  - bus
+  - train
+  - truck
+  - traffic light
+
+# Names as they appear in the BDD label json.
+bdd_name_to_headline:
+  person: person
+  bike: bicycle
+  car: car
+  motor: motorcycle
+  bus: bus
+  train: train
+  truck: truck
+  traffic light: traffic light
+
+metrics:
+  map_iou_start: 0.5
+  map_iou_end: 0.95
+  map_iou_step: 0.05
+  precision_recall_iou: 0.5
+  precision_recall_confidence: 0.25
+
+speed:
+  batch_size: 1
+  warmup_images: 20
+
+paths:
+  raw: Dataset/raw
+  subsets: Dataset/subsets
+  coco: Dataset/annotations/coco
+  yolo: Dataset/annotations/yolo
+  predictions:
+    yolo: results/yolo/predictions.json
+    faster_rcnn: results/faster_rcnn/predictions.json
+    rtdetr: results/rtdetr/predictions.json
+    adaptive: results/adaptive/predictions.json

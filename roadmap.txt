@@ -1,0 +1,138 @@
+Build roadmap
+Weather-adaptive detection on BDD100K
+
+This is the build contract. The project goal, team deliverables, and adaptive behavior are in plan.txt.
+
+
+Flow
+
+  BDD100K val images
+        |
+        v
+  Dataset/  -- condition manifests, COCO labels, YOLO labels
+        |
+        +------------------+------------------+
+        v                  v                  v
+      YOLO           Faster R-CNN           RT-DETR
+      Victoria         Karthik              Diya
+        |                  |                  |
+        v                  v                  v
+  results/<model>/predictions.json
+        |
+        v
+  shared/eval  -- mAP, precision, recall, speed, by condition
+        |
+        v
+  adaptive/  -- degradation features, then the policy in plan.txt
+        |
+        v
+  results/adaptive/predictions.json  -- boxes + reliability
+
+
+Repository
+
+  weather-adaptive-point-pillars/
+    Dataset/                  Brendan
+      raw/                    downloaded images and original label json
+      subsets/                manifests for clear, rainy, nighttime, other
+      annotations/coco/       one COCO json per subset, for Karthik and Diya
+      annotations/yolo/       labels and data.yaml, for Victoria
+      scripts/                download, inspect, build subsets, convert formats
+    shared/eval/              the only evaluation script the team runs
+    configs/shared.yaml       locked subset size, classes, thresholds, schema
+    adaptive/
+      features/               measurements for the five indicators in plan.txt
+      policy/                 threshold, model switch, reliability flag
+    YOLO/                     Victoria
+    Faster R-CNN/             Karthik
+    RT-DETR/                  Diya
+    results/
+      yolo/  faster_rcnn/  rtdetr/  adaptive/
+
+Model code stays in that person's folder. Comparison numbers are written only under results/.
+
+
+Condition subsets
+
+Source split is the official BDD100K validation set. An image is assigned to one condition, in this order:
+
+  1. nighttime   timeofday = night
+  2. rainy       weather = rainy
+  3. clear       weather = clear and timeofday = daytime
+  4. other       remaining images with a defined weather and timeofday
+                 (partly cloudy, overcast, snowy, foggy, dawn/dusk, and the rest)
+
+Images with undefined weather or undefined timeofday are left out.
+
+Shared evaluation list: 400 images per condition, 1600 total, sample seed 535.
+The full condition lists are also saved. Every model runs the 1600-image list.
+
+
+Classes and metrics
+
+Label-file categories:
+  person, rider, car, truck, bus, train, motor, bike, traffic light, traffic sign
+
+Headline scores use:
+  person, bicycle, car, motorcycle, bus, train, truck, traffic light
+
+Label-file names map as bike -> bicycle and motor -> motorcycle.
+rider and traffic sign stay in the annotation files and stay out of headline mAP.
+
+Locked settings, also in configs/shared.yaml:
+
+  mAP over IoU 0.50 to 0.95, step 0.05     primary score
+  mAP at IoU 0.5
+  precision and recall at IoU 0.5 and confidence 0.25
+  per-class AP
+  milliseconds per image, batch size 1, after 20 warmup images, on one stated device
+
+Each model keeps its usual pretrained input size and records that size with the speed.
+
+
+Prediction file
+
+  results/<model>/predictions.json
+
+  {
+    "model": "yolo11 | faster_rcnn | rtdetr",
+    "input_size": 640,
+    "device": "cpu or cuda or mps",
+    "images": [
+      {
+        "image_id": "b1c66a42-6f7d68ca.jpg",
+        "inference_ms": 12.4,
+        "predictions": [
+          {"category": "car", "bbox": [x1, y1, x2, y2], "score": 0.91}
+        ]
+      }
+    ]
+  }
+
+bbox is absolute pixels, xyxy, on the original image.
+category is one of the eight headline names.
+The adaptive file adds "reliability" on each image, from 0 to 1.
+
+
+Degradation measurements
+
+These implement the five indicators in plan.txt. The policy that uses them is the behavior table in plan.txt.
+
+  Indicator                      Measurement on a BDD100K frame
+  point density                  edge density across the frame
+  mean point intensity           mean pixel brightness
+  percentage of points lost      fraction of near-black or blown-out pixels
+  noise / outlier ratio          high-frequency residual energy
+  distance-dependent sparsity    share of small boxes from a reference pass
+
+Model choice uses the condition-wise mAP tables, so this phase starts after the three prediction files exist. Temporal aggregation in the severe-fog row of plan.txt needs BDD100K video clips. The shared subset is single frames, so that step follows the image controller.
+
+
+Order of work
+
+  1. configs/shared.yaml is the locked contract.
+  2. Brendan finishes the image download, writes the four manifests, and exports COCO and YOLO annotations.
+  3. Victoria, Karthik, and Diya each run sample images, then the 1600-image list, and write predictions.json plus example images.
+  4. shared/eval scores all three files and writes a condition table.
+  5. adaptive/features and adaptive/policy run on the same list and write results/adaptive/predictions.json.
+  6. The report compares the three fixed models with the adaptive system.

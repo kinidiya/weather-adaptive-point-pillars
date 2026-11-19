@@ -1,0 +1,59 @@
+ROB535 final project
+Weather-adaptive detection on BDD100K
+
+Compare three pretrained detectors on the same BDD100K validation images, split into clear, rainy, nighttime, and other. Then add a controller that changes detection behavior when a frame looks degraded, and returns boxes plus a reliability score. The comparison shows whether that adaptive system beats any single model that runs the same way in every condition.
+
+How the pieces are built, including subset rules, class lists, metric settings, file formats, and the work order, is in roadmap.txt.
+
+
+Team
+
+  Brendan     Dataset and evaluation. Shared validation subsets, annotation files
+              for the other three tracks, and the common metric procedure.
+  Victoria    YOLO11. Pretrained weights, inference on the shared subset, results
+              by condition, and saved predictions and failure cases.
+  Karthik     Faster R-CNN. Same subset, same metrics, same saved examples.
+  Diya        RT-DETR. Same subset, same metrics, same saved examples.
+  All four    Adaptive policy, after the three prediction files exist.
+
+Each model track reports mAP, precision, recall, and inference speed, overall and by condition.
+
+
+Adaptive addition
+
+The three detectors answer how each model does in each condition. The addition is a system that changes its behavior from frame to frame.
+
+Pipeline:
+  1. Input a BDD100K frame.
+  2. Calculate environmental degradation indicators from the image:
+       - Point density
+       - Mean point intensity
+       - Percentage of points lost
+       - Noise/outlier ratio
+       - Distance-dependent sparsity
+     Weather and time-of-day tags are for scoring the subsets. The controller reads the image.
+  3. Estimate how degraded the input is.
+  4. Adapt the detection system:
+       - Adjust confidence thresholds.
+       - Adjust filtering parameters.
+       - Switch among YOLO11, Faster R-CNN, and RT-DETR, using the model that scored best on that kind of frame.
+       - Trigger temporal aggregation when the current frame is unreliable.
+  5. Produce detections along with a reliability score.
+     Reliability is high when degradation is low and the chosen model's confidence is high.
+     It is low when the frame is dark, noisy, or sparse.
+
+  Condition                      System behavior
+  Clear, dense frame             Normal detection
+  Moderate rain / sparsity       Lower detection threshold or use the robust model
+  Severe fog / low visibility    Temporal fusion plus an uncertainty warning
+  Extremely unreliable input     Flag detections as low confidence
+
+The report compares each fixed model, per condition, with this adaptive system on the same images.
+
+
+Done means
+
+  Brendan     Subsets the other three can load, plus instructions for using them
+  Each model  Scores by condition, speed, and saved clear, rainy, and night examples
+  Eval        One comparison table for every model and condition
+  Adaptive    Detections plus a reliability score, compared with the three fixed models
