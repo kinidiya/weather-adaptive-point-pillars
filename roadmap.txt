@@ -64,8 +64,10 @@ Source split is the official BDD100K validation set. An image is assigned to one
 
 Images with undefined weather or undefined timeofday are left out.
 
-Shared evaluation list: 400 images per condition, 1600 total, sample seed 535.
-The full condition lists are also saved. Every model runs the 1600-image list.
+Shared evaluation list: Dataset/subsets/shared_val.csv.
+400 images per condition, 1600 total, sample seed 535.
+Every validation image with a defined condition is in Dataset/subsets/all_val.csv.
+Every model runs shared_val.csv.
 
 
 Classes and metrics

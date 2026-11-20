@@ -7,3 +7,5 @@ venv/
 Dataset/raw/*
 !Dataset/raw/.gitkeep
 *.zip
+*.pt
+RT-DETR/samples/

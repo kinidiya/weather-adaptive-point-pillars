@@ -1,0 +1,83 @@
+{
+  "images": 1600,
+  "device": "mps",
+  "input_size": 640,
+  "confidence": 0.25,
+  "iou": 0.5,
+  "mAP": 0.2303,
+  "mAP50": 0.4012,
+  "AP50_per_class": {
+    "bicycle": 0.3783,
+    "bus": 0.4306,
+    "car": 0.6801,
+    "motorcycle": 0.3406,
+    "person": 0.5519,
+    "traffic light": 0.3811,
+    "train": 0.0177,
+    "truck": 0.4296
+  },
+  "precision": 0.5256,
+  "recall": 0.628,
+  "tp": 15387,
+  "fp": 13889,
+  "fn": 9115,
+  "mean_inference_ms": 20.78,
+  "by_condition": {
+    "nighttime": {
+      "tp": 2941,
+      "fp": 3485,
+      "fn": 2603,
+      "images": 400,
+      "precision": 0.4577,
+      "recall": 0.5305,
+      "mAP": 0.1903,
+      "mAP50": 0.3471
+    },
+    "rainy": {
+      "tp": 4006,
+      "fp": 3609,
+      "fn": 2072,
+      "images": 400,
+      "precision": 0.5261,
+      "recall": 0.6591,
+      "mAP": 0.2869,
+      "mAP50": 0.4999
+    },
+    "clear": {
+      "tp": 4081,
+      "fp": 3244,
+      "fn": 2076,
+      "images": 400,
+      "precision": 0.5571,
+      "recall": 0.6628,
+      "mAP": 0.2714,
+      "mAP50": 0.475
+    },
+    "other": {
+      "tp": 4359,
+      "fp": 3551,
+      "fn": 2364,
+      "images": 400,
+      "precision": 0.5511,
+      "recall": 0.6484,
+      "mAP": 0.2542,
+      "mAP50": 0.4319
+    }
+  },
+  "successes": [
+    "results/rtdetr/examples/successes/rainy_bdc7adfd-ac352f36.jpg",
+    "results/rtdetr/examples/successes/clear_c3aca55d-61d72a19.jpg",
+    "results/rtdetr/examples/successes/other_c84744c1-4307c1e2.jpg"
+  ],
+  "failures": [
+    "results/rtdetr/examples/failures/nighttime_b1ca2e5d-84cf9134.jpg",
+    "results/rtdetr/examples/failures/nighttime_b1f6c103-8b75ea3e.jpg",
+    "results/rtdetr/examples/failures/rainy_b1d0091f-75824d0d.jpg",
+    "results/rtdetr/examples/failures/rainy_b1e1a7b8-0aec80e8.jpg",
+    "results/rtdetr/examples/failures/clear_b1d10d08-c35503b8.jpg",
+    "results/rtdetr/examples/failures/clear_b1d7b3ac-36f2d3b7.jpg",
+    "results/rtdetr/examples/failures/other_b1d0a191-06deb55d.jpg",
+    "results/rtdetr/examples/failures/other_b1d0a191-28f0e779.jpg"
+  ],
+  "predictions": "results/rtdetr/predictions.json"
+}
