@@ -14,9 +14,6 @@ This project evaluates YOLO11s object detection performance on the BDD100K datas
 - `training/`: Model weights, training history, and training plots.
 - `condition_evaluation/`: Condition-specific results, prediction visualizations, comparison graphs, and success/failure examples.
 
-### Model Weights
-- `training/weights/best.pt`: Best-performing trained YOLO11s checkpoint.
-
 ### Evaluation Results
 
 | Condition | Precision | Recall | mAP50  | mAP50-95 |
