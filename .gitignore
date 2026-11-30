@@ -9,3 +9,4 @@ Dataset/raw/*
 *.zip
 *.pt
 RT-DETR/samples/
+Faster R-CNN/samples/

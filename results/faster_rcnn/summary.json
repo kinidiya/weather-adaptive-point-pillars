@@ -1,0 +1,93 @@
+{
+  "images": 1600,
+  "model": "faster_rcnn",
+  "weights": "torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1",
+  "device": "mps",
+  "input_size": {
+    "min_side": 800,
+    "max_side": 1333
+  },
+  "confidence": 0.25,
+  "iou": 0.5,
+  "mAP": 0.2713,
+  "mAP50": 0.4931,
+  "AP50_per_class": {
+    "bicycle": 0.4427,
+    "bus": 0.4701,
+    "car": 0.7304,
+    "motorcycle": 0.4014,
+    "person": 0.6088,
+    "traffic light": 0.4331,
+    "train": 0.3366,
+    "truck": 0.5218
+  },
+  "precision": 0.5066,
+  "recall": 0.7015,
+  "tp": 17187,
+  "fp": 16738,
+  "fn": 7315,
+  "mean_inference_ms": 157.2,
+  "timing_note": "full model forward at batch size 1 (resize, backbone, RPN, ROI heads, NMS), after warmup",
+  "by_condition": {
+    "nighttime": {
+      "tp": 3429,
+      "fp": 5140,
+      "fn": 2115,
+      "images": 400,
+      "precision": 0.4002,
+      "recall": 0.6185,
+      "mAP": 0.1863,
+      "mAP50": 0.3692,
+      "mean_inference_ms": 158.23
+    },
+    "rainy": {
+      "tp": 4326,
+      "fp": 3934,
+      "fn": 1752,
+      "images": 400,
+      "precision": 0.5237,
+      "recall": 0.7117,
+      "mAP": 0.3075,
+      "mAP50": 0.5551,
+      "mean_inference_ms": 154.15
+    },
+    "clear": {
+      "tp": 4535,
+      "fp": 3694,
+      "fn": 1622,
+      "images": 400,
+      "precision": 0.5511,
+      "recall": 0.7366,
+      "mAP": 0.2991,
+      "mAP50": 0.5395,
+      "mean_inference_ms": 159.58
+    },
+    "other": {
+      "tp": 4897,
+      "fp": 3970,
+      "fn": 1826,
+      "images": 400,
+      "precision": 0.5523,
+      "recall": 0.7284,
+      "mAP": 0.2946,
+      "mAP50": 0.5332,
+      "mean_inference_ms": 156.85
+    }
+  },
+  "successes": [
+    "results/faster_rcnn/examples/successes/nighttime_bab48a4e-2f184c90.jpg",
+    "results/faster_rcnn/examples/successes/rainy_beeed9e7-d279d8ee.jpg",
+    "results/faster_rcnn/examples/successes/clear_c3981cf1-fb7c634e.jpg"
+  ],
+  "failures": [
+    "results/faster_rcnn/examples/failures/nighttime_b1ca2e5d-84cf9134.jpg",
+    "results/faster_rcnn/examples/failures/nighttime_b1f6c103-8b75ea3e.jpg",
+    "results/faster_rcnn/examples/failures/rainy_b1d0091f-75824d0d.jpg",
+    "results/faster_rcnn/examples/failures/rainy_b1e1a7b8-0aec80e8.jpg",
+    "results/faster_rcnn/examples/failures/clear_b1d10d08-c35503b8.jpg",
+    "results/faster_rcnn/examples/failures/clear_b1d7b3ac-36f2d3b7.jpg",
+    "results/faster_rcnn/examples/failures/other_b1d0a191-06deb55d.jpg",
+    "results/faster_rcnn/examples/failures/other_b1d0a191-28f0e779.jpg"
+  ],
+  "predictions": "results/faster_rcnn/predictions.json"
+}
