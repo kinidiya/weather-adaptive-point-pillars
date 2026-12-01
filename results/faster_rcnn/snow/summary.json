@@ -1,0 +1,52 @@
+{
+  "images": 400,
+  "model": "faster_rcnn",
+  "weights": "torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1",
+  "device": "cpu",
+  "input_size": {
+    "min_side": 800,
+    "max_side": 1333
+  },
+  "confidence": 0.25,
+  "iou": 0.5,
+  "mAP": 0.2483,
+  "mAP50": 0.4408,
+  "AP50_per_class": {
+    "bicycle": 0.3816,
+    "bus": 0.4058,
+    "car": 0.7662,
+    "motorcycle": 0.3135,
+    "person": 0.6931,
+    "traffic light": 0.4487,
+    "train": 0.0,
+    "truck": 0.5173
+  },
+  "precision": 0.524,
+  "recall": 0.7326,
+  "tp": 4707,
+  "fp": 4276,
+  "fn": 1718,
+  "mean_inference_ms": 1357.97,
+  "timing_note": "full model forward at batch size 1 (resize, backbone, RPN, ROI heads, NMS), after warmup",
+  "by_condition": {
+    "snow": {
+      "tp": 4707,
+      "fp": 4276,
+      "fn": 1718,
+      "images": 400,
+      "precision": 0.524,
+      "recall": 0.7326,
+      "mAP": null,
+      "mAP50": null,
+      "mean_inference_ms": 1357.97
+    }
+  },
+  "successes": [
+    "results/faster_rcnn/snow/examples/successes/snow_bb2c3ff8-a1444b2b.jpg"
+  ],
+  "failures": [
+    "results/faster_rcnn/snow/examples/failures/snow_b1d0a191-06deb55d.jpg",
+    "results/faster_rcnn/snow/examples/failures/snow_b1d0a191-28f0e779.jpg"
+  ],
+  "predictions": "results/faster_rcnn/snow/predictions.json"
+}

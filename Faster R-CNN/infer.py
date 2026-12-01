@@ -24,6 +24,10 @@ Sample run (first 8 images of the shared list):
 Full shared list:
 
     python "Faster R-CNN/infer.py"
+
+Snow list, written beside the main results instead of over them:
+
+    python "Faster R-CNN/infer.py" --manifest Dataset/subsets/snow_val.csv --out-dir results/faster_rcnn/snow
 """
 
 from __future__ import annotations
@@ -291,7 +295,17 @@ def main() -> None:
     parser.add_argument("--variant", choices=("v2", "v1"), default="v2")
     parser.add_argument("--device", choices=("cuda", "mps", "cpu"))
     parser.add_argument("--warmup", type=int, default=20)
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        help="Folder for predictions.json, summary.json and examples/ (default results/faster_rcnn)",
+    )
     args = parser.parse_args()
+    if args.out_dir:
+        global PREDICTIONS, EXAMPLES
+        out_dir = args.out_dir if args.out_dir.is_absolute() else REPO / args.out_dir
+        PREDICTIONS = out_dir / "predictions.json"
+        EXAMPLES = out_dir / "examples"
     if not shared.LABELS.is_dir():
         raise SystemExit(f"Missing labels: {shared.LABELS}")
     items = shared.load_manifest(args.manifest)
