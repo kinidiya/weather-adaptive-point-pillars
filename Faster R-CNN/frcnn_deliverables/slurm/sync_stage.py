@@ -77,6 +77,8 @@ if better:
     for fn in ("results.csv", "args.json"):
         shutil.copy(out / "training" / fn, DELIV / "training" / fn)
     shutil.copy(out / "predictions.json", TEAM_PRED)
+    # keep the team files (ground truth, low-conf boxes, summary, confusion) in step with the new predictions
+    run(sys.executable, str(DELIV.parent / "finetuned_team_files.py"))
 
 # training plots from the full history
 pr = tmp / "plotrun"; pr.mkdir()
@@ -105,7 +107,7 @@ readme.write_text(s)
 
 msg = (f"Faster R-CNN continuation stage {STAGE}: {total} epochs total, val mAP50-95 {new95:.3f}"
        f"{' (mid-schedule curve only)' if CURVE_ONLY else '' if better else ' (previous result kept)'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
-run("git", "add", "-A", str(DELIV), str(TEAM_PRED))
+run("git", "add", "-A", str(DELIV), str(TEAM_PRED.parent))
 run("git", "commit", "-q", "-m", msg)
 run("git", "pull", "--rebase", "-q")
 run("git", "push", "-q", "origin", "main")

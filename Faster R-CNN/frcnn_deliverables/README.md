@@ -38,6 +38,10 @@ Her subsets overlap. "clear" means weather = clear at any time of day, so 3,274 
 
 Speed: 12.3 ms/image at batch 16 (YOLO11s 1.3), 20.6 ms/image at batch 1. `raw_predictions.json.gz` (35 MB, every box at conf 0.001) is kept off git; ask Karthik for it.
 
+## Files for the team
+
+`results/faster_rcnn_finetuned/` holds the same files as the other tracks, all joined on `image_id`: `predictions.json` (10,000 val images, score 0.25 and up, 10 classes), `ground_truth.json` (each image's condition, weather, time of day, shared/snow membership, labeled objects with their matched prediction or null, and false alarms), `predictions_lowconf.json` (shared 1,600 + snow 400 at score 0.001 and up, for mAP), and `summary.json`, `condition_comparison.json`, `confusion/` scored by the team's code. Regenerate them with `python "Faster R-CNN/finetuned_team_files.py"`; `slurm/sync_stage.py` does this whenever a stage replaces the predictions.
+
 ## Layout
 
 - `scripts/common.py`: classes, dataset, model, Ultralytics-equivalent metrics

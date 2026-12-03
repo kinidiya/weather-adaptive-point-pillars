@@ -1,0 +1,78 @@
+{
+  "images": 1600,
+  "model": "faster_rcnn_finetuned",
+  "weights": "torchvision Faster R-CNN R50-FPN v2, COCO start, fine-tuned on BDD100K train (epoch 11)",
+  "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+  "input_size": "long side 640",
+  "confidence": 0.25,
+  "iou": 0.5,
+  "mAP": 0.2637,
+  "mAP50": 0.4917,
+  "AP50_per_class": {
+    "bicycle": 0.3636,
+    "bus": 0.5283,
+    "car": 0.7444,
+    "motorcycle": 0.502,
+    "person": 0.5717,
+    "traffic light": 0.6023,
+    "train": 0.0007,
+    "truck": 0.6206
+  },
+  "precision": 0.5492,
+  "recall": 0.7361,
+  "tp": 18037,
+  "fp": 14806,
+  "fn": 6465,
+  "mean_inference_ms": 20.59,
+  "timing_note": "batch-1 forward on NVIDIA A100 80GB PCIe MIG 3g.40gb, one figure for every image",
+  "by_condition": {
+    "nighttime": {
+      "images": 400,
+      "mAP": 0.2569,
+      "mAP50": 0.5232,
+      "precision": 0.5077,
+      "recall": 0.739,
+      "tp": 4097,
+      "fp": 3973,
+      "fn": 1447,
+      "mean_inference_ms": 20.59
+    },
+    "rainy": {
+      "images": 400,
+      "mAP": 0.3356,
+      "mAP50": 0.6065,
+      "precision": 0.5514,
+      "recall": 0.7526,
+      "tp": 4574,
+      "fp": 3721,
+      "fn": 1504,
+      "mean_inference_ms": 20.59
+    },
+    "clear": {
+      "images": 400,
+      "mAP": 0.3075,
+      "mAP50": 0.5609,
+      "precision": 0.5673,
+      "recall": 0.7309,
+      "tp": 4500,
+      "fp": 3432,
+      "fn": 1657,
+      "mean_inference_ms": 20.59
+    },
+    "other": {
+      "images": 400,
+      "mAP": 0.2666,
+      "mAP50": 0.4814,
+      "precision": 0.5694,
+      "recall": 0.7238,
+      "tp": 4866,
+      "fp": 3680,
+      "fn": 1857,
+      "mean_inference_ms": 20.59
+    }
+  },
+  "predictions": "results/faster_rcnn_finetuned/predictions.json",
+  "predictions_lowconf": "results/faster_rcnn_finetuned/predictions_lowconf.json",
+  "ground_truth": "results/faster_rcnn_finetuned/ground_truth.json",
+  "note": "mAP from every box down to 0.001 (predictions_lowconf.json), precision/recall at 0.25, as for the other tracks"
+}
