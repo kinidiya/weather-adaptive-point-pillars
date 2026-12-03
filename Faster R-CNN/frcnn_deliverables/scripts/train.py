@@ -60,7 +60,7 @@ def parse():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--init-weights", default="",
-                    help="start from these model weights (e.g. an earlier run's best.pt) with a fresh "
+                    help="start from these model weights (comma-separated: the best by val fitness) (e.g. an earlier run's best.pt) with a fresh "
                          "optimizer and lr schedule; ignored once this run has its own last.pt")
     ap.add_argument("--limit-train", type=int, default=0)
     ap.add_argument("--val-limit", type=int, default=0)
@@ -142,9 +142,14 @@ def main():
         start, best, best_epoch, elapsed = ck["epoch"] + 1, ck["best"], ck["best_epoch"], ck["elapsed"]
         a.epochs = ck["args"].get("epochs", a.epochs)   # keep the count fixed after epoch 1
         print(f"resumed at epoch {start + 1}, best fitness {best:.4f}")
-    elif a.init_weights:
-        model.load_state_dict(torch.load(a.init_weights, map_location=device, weights_only=False)["model"])
-        print(f"initialized from {a.init_weights}; fresh optimizer and schedule")
+    elif a.init_weights:   # comma-separated: start from the candidate with the best val fitness
+        cands = [(p, torch.load(p, map_location="cpu", weights_only=False))
+                 for p in a.init_weights.split(",") if Path(p).exists()]
+        pick, ck0 = max(cands, key=lambda c: fitness(c[1]["metrics"]))
+        for p, c in cands:
+            print(f"init candidate {p}: fitness {fitness(c['metrics']):.4f}")
+        model.load_state_dict(ck0["model"])
+        print(f"initialized from {pick}; fresh optimizer and schedule")
 
     results_csv = run / "results.csv"
     fields = ["epoch", "time", "train/loss_classifier", "train/loss_box_reg",
