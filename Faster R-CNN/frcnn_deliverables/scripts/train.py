@@ -59,6 +59,9 @@ def parse():
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--init-weights", default="",
+                    help="start from these model weights (e.g. an earlier run's best.pt) with a fresh "
+                         "optimizer and lr schedule; ignored once this run has its own last.pt")
     ap.add_argument("--limit-train", type=int, default=0)
     ap.add_argument("--val-limit", type=int, default=0)
     ap.add_argument("--train-split", default="train", help="'val' only for local smoke tests")
@@ -139,6 +142,9 @@ def main():
         start, best, best_epoch, elapsed = ck["epoch"] + 1, ck["best"], ck["best_epoch"], ck["elapsed"]
         a.epochs = ck["args"].get("epochs", a.epochs)   # keep the count fixed after epoch 1
         print(f"resumed at epoch {start + 1}, best fitness {best:.4f}")
+    elif a.init_weights:
+        model.load_state_dict(torch.load(a.init_weights, map_location=device, weights_only=False)["model"])
+        print(f"initialized from {a.init_weights}; fresh optimizer and schedule")
 
     results_csv = run / "results.csv"
     fields = ["epoch", "time", "train/loss_classifier", "train/loss_box_reg",
