@@ -26,7 +26,7 @@ fi
 if [ ! -f "$RUN/DONE" ]; then
   python train.py --data "$DATA" --images "$IMAGES" --run "$RUN" --epochs "${EPOCHS:-12}" \
     --accum "${ACCUM:-1}" --resume --fit-hours "${FIT_HOURS:-5.9}" --max-hours 6.9 \
-    ${INIT:+--init-weights "$INIT"}
+    ${INIT:+--init-weights "$INIT"} ${LR0:+--lr0 "$LR0"}
 fi
 [ -f "$RUN/DONE" ] || { echo "training not finished; resubmit to resume"; exit 0; }
 OUT="$RUN/out"
