@@ -46,7 +46,7 @@ Speed: 12.3 ms/image at batch 16 (YOLO11s 1.3), 20.6 ms/image at batch 1. `raw_p
 
 Each stage starts from the previous best weights with a fresh lr schedule (warm restart) sized to one Great Lakes job. The deliverables hold the best stage so far; `training/results_full_history.csv` has every epoch.
 - Stage a: 13 epochs (total 24), val mAP50 0.496, mAP50-95 0.262 (kept previous, 0.263)
-- Stage b: in progress, 13 epochs so far (total 37); last val mAP50-95 0.251 is mid-schedule (lr still high), not a final result
+- Stage b: 18 epochs (total 42), val mAP50 0.481, mAP50-95 0.254 (kept previous, 0.263)
 
 ## Layout
 
