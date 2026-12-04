@@ -40,7 +40,7 @@ Speed: 12.3 ms/image at batch 16 (YOLO11s 1.3), 20.6 ms/image at batch 1. `raw_p
 
 ## Files for the team
 
-`results/faster_rcnn_finetuned/` holds the same files as the other tracks, all joined on `image_id`: `predictions.json` (10,000 val images, score 0.25 and up, 10 classes), `ground_truth.json` (each image's condition, weather, time of day, shared/snow membership, labeled objects with their matched prediction or null, and false alarms), `predictions_lowconf.json` (shared 1,600 + snow 400 at score 0.001 and up, for mAP), and `summary.json`, `condition_comparison.json`, `confusion/` scored by the team's code. Regenerate them with `python "Faster R-CNN/finetuned_team_files.py"`; `slurm/sync_stage.py` does this whenever a stage replaces the predictions.
+`results/faster_rcnn_finetuned/` holds the same files as the other tracks, all joined on `image_id`: `predictions.json` (10,000 val images, score 0.25 and up, 10 classes), `ground_truth.json` (each image's condition, weather, time of day, shared/snow membership, labeled objects with their matched prediction or null, and false alarms), `predictions_lowconf.json` (shared 1,600 + snow 400 at score 0.001 and up, for mAP), and `summary.json`, `condition_comparison.json`, `confusion/` scored by the team's code. Regenerate them with `python "Faster R-CNN/finetuned_team_files.py"`; `slurm/sync_stage.py` does this whenever a stage replaces the predictions. `results/faster_rcnn_finetuned_42ep/` has the same files for the latest run (42 epochs, best epoch of the merged stage b), built with `FRCNN_OUT=results/faster_rcnn_finetuned_42ep FRCNN_EVAL=<its condition_evaluation dir> python "Faster R-CNN/finetuned_team_files.py"`.
 
 ## Continuation stages
 

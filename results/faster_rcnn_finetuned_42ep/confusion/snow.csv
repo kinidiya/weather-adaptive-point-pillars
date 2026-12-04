@@ -1,0 +1,10 @@
+ground_truth,person,bicycle,car,motorcycle,bus,train,truck,traffic light,missed
+person,460,0,2,1,0,0,0,0,254
+bicycle,0,15,1,0,0,0,0,0,35
+car,1,0,3243,0,6,0,15,2,971
+motorcycle,0,0,0,2,0,0,0,0,5
+bus,0,0,13,0,35,0,12,0,30
+train,0,0,0,0,0,0,0,0,2
+truck,0,0,41,0,8,0,138,1,52
+traffic light,0,0,2,0,0,0,0,700,378
+false alarm,407,27,2825,15,74,0,184,581,0

@@ -31,6 +31,7 @@ import sys
 from pathlib import Path
 
 import importlib.util
+import os
 
 HERE = Path(__file__).resolve().parent
 # load "Faster R-CNN/conditions.py" under another name: it imports RT-DETR's conditions.py as "conditions"
@@ -40,14 +41,17 @@ _spec.loader.exec_module(fr)
 
 rt, infer = fr.rt, fr.infer
 REPO = fr.REPO
-OUT = REPO / "results/faster_rcnn_finetuned"
+# FRCNN_OUT / FRCNN_EVAL point the script at another run (e.g. a later continuation) without touching the deliverable
+OUT = REPO / os.environ.get("FRCNN_OUT", "results/faster_rcnn_finetuned")
+EVAL = Path(os.environ.get("FRCNN_EVAL", HERE / "frcnn_deliverables/condition_evaluation"))
+NAME = OUT.name
 PREDICTIONS = OUT / "predictions.json"
-SPEED = HERE / "frcnn_deliverables/condition_evaluation/speed.json"
-RAW = HERE / "frcnn_deliverables/condition_evaluation/raw_predictions.json.gz"   # every box at conf 0.001
+SPEED = EVAL / "speed.json"
+RAW = EVAL / "raw_predictions.json.gz"   # every box at conf 0.001
 LOWCONF = OUT / "predictions_lowconf.json"
 # class order of the fine-tuned model (frcnn_deliverables/scripts/common.py), in team names
 CLASSES = ["person", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]
-JOIN = "results/faster_rcnn_finetuned/predictions.json on image_id"
+
 
 
 def main() -> None:
@@ -95,7 +99,7 @@ def main() -> None:
         image["in_snow_400"] = image["image_id"] in snow_ids
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "ground_truth.json").write_text(json.dumps({
-        "join": JOIN,
+        "join": f"results/{NAME}/predictions.json on image_id",
         "iou": rt.IOU_THRESHOLD,
         "confidence": rt.SCORE_THRESHOLD,
         "assignment": "greedy by score, class-agnostic",
@@ -109,7 +113,7 @@ def main() -> None:
     snow_matrices, snow_grouped, _ = fr.link_all(snow_rows, low, lambda row: "snow")
     keep_ids = [r["image_id"] for r in shared_rows] + [r["image_id"] for r in snow_rows if r["image_id"] not in shared_ids]
     LOWCONF.write_text(json.dumps({
-        "model": "faster_rcnn_finetuned", "weights": raw.get("weights"), "input_size": raw.get("input_size"),
+        "model": NAME, "weights": raw.get("weights"), "input_size": raw.get("input_size"),
         "device": speed["device"], "score_threshold": 0.001,
         "note": "shared 1,600 + snow 400 images, 8 headline classes, every box down to 0.001 like the other "
                 "tracks' predictions.json; predictions.json has all 10,000 images at 0.25 and up",
@@ -120,7 +124,7 @@ def main() -> None:
     rt.write_matrix(confusion / "snow.csv", snow_matrices["snow"])
 
     comparison = {
-        "model": "faster_rcnn_finetuned",
+        "model": NAME,
         "confidence": rt.SCORE_THRESHOLD,
         "iou": rt.IOU_THRESHOLD,
         "snow_rule": "weather snowy and timeofday not night. Snowy nights stay in night.",
@@ -147,7 +151,7 @@ def main() -> None:
         by_condition[condition] = s
     summary = {
         "images": len(records),
-        "model": "faster_rcnn_finetuned",
+        "model": NAME,
         "weights": raw.get("weights"),
         "device": speed["device"],
         "input_size": raw.get("input_size"),
@@ -160,9 +164,9 @@ def main() -> None:
         "mean_inference_ms": round(ms, 2),
         "timing_note": comparison["inference_ms_note"],
         "by_condition": by_condition,
-        "predictions": "results/faster_rcnn_finetuned/predictions.json",
-        "predictions_lowconf": "results/faster_rcnn_finetuned/predictions_lowconf.json",
-        "ground_truth": "results/faster_rcnn_finetuned/ground_truth.json",
+        "predictions": f"results/{NAME}/predictions.json",
+        "predictions_lowconf": f"results/{NAME}/predictions_lowconf.json",
+        "ground_truth": f"results/{NAME}/ground_truth.json",
         "note": "mAP from every box down to 0.001 (predictions_lowconf.json), precision/recall at 0.25, as for the other tracks",
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
