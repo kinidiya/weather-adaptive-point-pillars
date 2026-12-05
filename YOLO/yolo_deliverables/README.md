@@ -40,3 +40,44 @@ Run the evaluation script:
 ```bash
 python scripts/evaluate_conditions.py
 ```
+
+
+### **YOLO11s Training Configuration**
+**Dataset**
+- Dataset: BDD100K
+- Training split: 70,000 images
+- Validation split: 10,000 images
+- Training annotations: 1,288,010 bounding boxes
+- Validation annotations: 185,526 bounding boxes
+- Number of classes: 10
+- Dataset fraction: 1.0 (100% of training data)
+**Model and Environment**
+- Architecture: YOLO11s
+- Framework: Ultralytics 8.4.218
+- PyTorch: 2.11.0+cu128
+- GPU: NVIDIA A100 (MIG 3g.40gb)
+- Platform: University of Michigan Great Lakes
+- Image size: 640 × 640
+- Batch size: 16
+- Epochs: 50
+- Optimizer: MuSGD
+- Initial learning rate: 0.01
+- Weight decay: 0.0005
+- Random seed: 42
+- Deterministic training: Enabled
+- Mixed precision (AMP): Enabled
+- Pretrained weights: Enabled
+- Number of workers: 8
+- Checkpoint saving: Every epoch
+**Evaluation**
+The same trained YOLO11s model was evaluated on:
+- Full validation set
+- Clear subset
+- Rainy subset
+- Snowy subset
+- Night subset
+Evaluation metrics:
+- Precision
+- Recall
+- mAP@50
+- mAP@50–95
