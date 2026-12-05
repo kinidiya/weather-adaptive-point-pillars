@@ -105,30 +105,29 @@ def read_overall_metrics() -> dict[str, dict[str, float]]:
 
 
 def save_condition_chart(data: dict[str, dict[str, dict[str, float]]]) -> None:
-    panels = [("mAP50-95", "mAP@0.50:0.95", 0.40), ("mAP50", "mAP@0.50", 0.70),
-              ("precision", "Precision", 0.90), ("recall", "Recall", 0.90)]
-    fig, axes = plt.subplots(2, 2, figsize=(13, 8.5))
-    x = np.arange(len(CONDITIONS))
-    width = 0.26
-    for ax, (metric, title, ymax) in zip(axes.flat, panels):
+    """Same layout as the original report figure: Precision, Recall, mAP50, F1 in a 2x2 grid."""
+    order = ["clear", "rainy", "night", "snowy"]
+    metrics = ["precision", "recall", "mAP50", "F1"]
+    titles = ["Precision", "Recall", "mAP50", "F1 at saved operating point"]
+    fig, axes = plt.subplots(2, 2, figsize=(13, 8), sharey=True)
+    x = np.arange(len(order))
+    width = 0.24
+    for ax, metric, title in zip(axes.flat, metrics, titles):
         for i, model in enumerate(MODELS):
-            vals = [data[model][c][metric] for c in CONDITIONS]
+            vals = [data[model][c][metric] for c in order]
             bars = ax.bar(x + (i - 1) * width, vals, width, label=model, color=COLORS[model])
             for bar, value in zip(bars, vals):
-                ax.annotate(f"{value:.3f}" if metric.startswith("mAP") else f"{value:.2f}",
-                            (bar.get_x() + bar.get_width() / 2, value),
+                ax.annotate(f"{value:.2f}", (bar.get_x() + bar.get_width() / 2, value),
                             xytext=(0, 3), textcoords="offset points", ha="center", fontsize=7)
         ax.set_title(title)
-        ax.set_xticks(x, [c.title() for c in CONDITIONS])
-        ax.set_ylim(0, ymax)
+        ax.set_xticks(x, [c.title() for c in order])
+        ax.set_ylim(0, 0.9)
         ax.grid(axis="y", alpha=0.25)
         ax.set_ylabel("Score")
     handles, labels = axes.flat[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.985))
-    fig.suptitle("Per-condition results, trained models", y=1.025, fontsize=15)
-    fig.text(0.5, 0.005, GROUP_NOTE + "\nPrecision and recall are class-averaged at each model's max-F1 confidence.",
-             ha="center", fontsize=8.5, wrap=True)
-    fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.99))
+    fig.suptitle("BDD100K condition results", y=1.04, fontsize=15)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94))
     fig.savefig(OUT / "condition_metrics.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
