@@ -1,0 +1,137 @@
+{
+  "note": "BDD100K val, 10,000 images; same groups and Ultralytics-style metric for all three models. Clear/rainy/snowy = weather at any time of day, night = any weather (5,346 / 738 / 769 / 3,929 images; groups overlap).",
+  "overall": {
+    "Faster R-CNN": {
+      "Precision": 0.7074590026095158,
+      "Recall": 0.4666515659563658,
+      "mAP50": 0.4983409899893353,
+      "mAP50-95": 0.26327203137286914
+    },
+    "RT-DETR": {
+      "Precision": 0.6540818978746723,
+      "Recall": 0.5217179765903507,
+      "mAP50": 0.5579720807985227,
+      "mAP50-95": 0.29114121137823856
+    },
+    "YOLO": {
+      "Precision": 0.72856,
+      "Recall": 0.478,
+      "mAP50": 0.52929,
+      "mAP50-95": 0.29857
+    }
+  },
+  "conditions": {
+    "Faster R-CNN": {
+      "clear": {
+        "precision": 0.6866884221563356,
+        "recall": 0.45222195513314967,
+        "F1": 0.5453204870674466,
+        "mAP50": 0.4831423395432344,
+        "mAP50-95": 0.25512694548879333,
+        "inference_ms": 12.34
+      },
+      "rainy": {
+        "precision": 0.7246925624692683,
+        "recall": 0.47105283297487466,
+        "F1": 0.570971857199038,
+        "mAP50": 0.5038603353361064,
+        "mAP50-95": 0.2683650870737137,
+        "inference_ms": 12.34
+      },
+      "snowy": {
+        "precision": 0.6901972217361093,
+        "recall": 0.4287644618106258,
+        "F1": 0.5289404358920785,
+        "mAP50": 0.47410738608308406,
+        "mAP50-95": 0.24352675593420245,
+        "inference_ms": 12.34
+      },
+      "night": {
+        "precision": 0.6818022249381006,
+        "recall": 0.45090591017481463,
+        "F1": 0.5428205965242434,
+        "mAP50": 0.4756880161503478,
+        "mAP50-95": 0.24383214695173,
+        "inference_ms": 12.34
+      }
+    },
+    "RT-DETR": {
+      "clear": {
+        "precision": 0.6138526769874382,
+        "recall": 0.5039152086584486,
+        "F1": 0.5534775220902509,
+        "mAP50": 0.5392281027420982,
+        "mAP50-95": 0.2756791085557199,
+        "inference_ms": 9.429269576542081
+      },
+      "rainy": {
+        "precision": 0.7280450930995972,
+        "recall": 0.512461189019362,
+        "F1": 0.6015202977162408,
+        "mAP50": 0.541118795804248,
+        "mAP50-95": 0.2917488699600819,
+        "inference_ms": 9.468114139830194
+      },
+      "snowy": {
+        "precision": 0.739315315699809,
+        "recall": 0.5301870854041885,
+        "F1": 0.6175260985480383,
+        "mAP50": 0.5826107570388134,
+        "mAP50-95": 0.30783972301976453,
+        "inference_ms": 9.492483937093123
+      },
+      "night": {
+        "precision": 0.5875068646545561,
+        "recall": 0.49192140388908284,
+        "F1": 0.5354819955665423,
+        "mAP50": 0.5240846249707048,
+        "mAP50-95": 0.26889836922729804,
+        "inference_ms": 9.436587486619954
+      }
+    },
+    "YOLO": {
+      "clear": {
+        "precision": 0.7056815287647968,
+        "recall": 0.47525173500782286,
+        "F1": 0.5679853065312874,
+        "mAP50": 0.5191026723200053,
+        "mAP50-95": 0.2912592528607772,
+        "inference_ms": 1.3316815978231789
+      },
+      "rainy": {
+        "precision": 0.7597139884216513,
+        "recall": 0.4642985230819937,
+        "F1": 0.5763569889585286,
+        "mAP50": 0.526977991579446,
+        "mAP50-95": 0.30090561923301534,
+        "inference_ms": 1.3286693748540994
+      },
+      "snowy": {
+        "precision": 0.7267478399293672,
+        "recall": 0.4520851853556332,
+        "F1": 0.5574189471691153,
+        "mAP50": 0.4979756692293297,
+        "mAP50-95": 0.28048390992296296,
+        "inference_ms": 1.3980979538281655
+      },
+      "night": {
+        "precision": 0.6992095945804069,
+        "recall": 0.4743294429164747,
+        "F1": 0.565223118928517,
+        "mAP50": 0.5151716498355464,
+        "mAP50-95": 0.28443806718362824,
+        "inference_ms": 1.3375681241631479
+      }
+    }
+  },
+  "timing_scope": {
+    "Faster R-CNN": "A100 MIG, batch 16, AMP, incl. resize + NMS",
+    "RT-DETR": "scope and hardware not recorded",
+    "YOLO": "Ultralytics forward only, FP16, batch 16, excl. NMS"
+  },
+  "sources": {
+    "Faster R-CNN": "Faster R-CNN/frcnn_deliverables/condition_evaluation/condition_results.csv",
+    "RT-DETR": "results/rtdetr_bdd/condition_evaluation/condition_results.csv",
+    "YOLO": "results/yolo/yolo_deliverables/condition_evaluation/condition_results.csv"
+  }
+}

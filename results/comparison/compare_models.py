@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 RTDETR_FILE = "summary_rtdetr.json"
 FASTER_RCNN_FILE = "summary_fasterRCNN.json"
 YOLO_FILE = "condition_results_YOLO.csv"
-YOLO_COUNTS_FILE = "condition_summary_YOLO.csv"
+YOLO_COUNTS_FILE = "condition_summary_YOLo.csv"  # actual filename case (fails on Linux otherwise)
 
 
 CONDITION_ALIASES = {
