@@ -155,22 +155,23 @@ def save_overall_chart(data: dict[str, dict[str, float]]) -> None:
 
 
 def save_latency_chart(data: dict[str, dict[str, dict[str, float]]]) -> None:
-    fig, ax = plt.subplots(figsize=(10, 5.8))
-    x = np.arange(len(CONDITIONS))
-    width = 0.26
+    # Timing scope differs per model (TIMING_SCOPE); state it in the figure caption, not on the chart.
+    order = ["clear", "rainy", "night", "snowy"]
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    x = np.arange(len(order))
+    width = 0.24
     for i, model in enumerate(MODELS):
-        vals = [data[model][c]["inference_ms"] for c in CONDITIONS]
-        bars = ax.bar(x + (i - 1) * width, vals, width, color=COLORS[model],
-                      label=f"{model}: {TIMING_SCOPE[model]}")
+        vals = [data[model][c]["inference_ms"] for c in order]
+        bars = ax.bar(x + (i - 1) * width, vals, width, color=COLORS[model], label=model)
         for bar, value in zip(bars, vals):
             ax.annotate(f"{value:.1f}", (bar.get_x() + bar.get_width() / 2, value),
                         xytext=(0, 3), textcoords="offset points", ha="center", fontsize=7)
-    ax.set_xticks(x, [c.title() for c in CONDITIONS])
-    ax.set_ylabel("Reported inference time (ms/image)")
-    ax.set_title("Inference time as reported by each pipeline (timing scope differs; not a speed ranking)")
+    ax.set_xticks(x, [c.title() for c in order])
+    ax.set_ylabel("Inference time (ms/image)")
+    ax.set_title("Per-condition inference time")
     ax.grid(axis="y", alpha=0.25)
-    ax.legend(frameon=False, ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.07), fontsize=8.5)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.84))
+    ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.06))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(OUT / "inference_time.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
