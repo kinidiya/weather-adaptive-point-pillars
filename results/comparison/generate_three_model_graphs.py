@@ -150,9 +150,7 @@ def save_overall_chart(data: dict[str, dict[str, float]]) -> None:
     ax.set_title("Overall metrics, BDD100K val (10,000 images)")
     ax.grid(axis="y", alpha=0.25)
     ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.06))
-    fig.text(0.5, 0.01, "Faster R-CNN 11 epochs; RT-DETR and YOLO11s 50 epochs. Same images, groups and metric code.",
-             ha="center", fontsize=8.5)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(OUT / "overall_metrics.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
