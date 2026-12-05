@@ -1,0 +1,5 @@
+condition,images,ground_truth_objects,predicted_objects,true_positives,missed_detections,false_positives,classification_errors
+clear,5346,94144,134795,68372,24212,64863,1560
+rainy,738,13194,19004,9509,3389,9199,296
+snowy,769,14269,20091,10233,3705,9527,331
+night,3929,64951,98834,47877,16291,50174,783

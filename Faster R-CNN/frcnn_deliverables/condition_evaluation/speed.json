@@ -1,0 +1,6 @@
+{
+  "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+  "batch16_ms_per_image": 12.34,
+  "batch1_ms_per_image": 20.595,
+  "note": "model forward only on preloaded images, after 20 warmup batches; Faster R-CNN's forward includes its own resize and NMS"
+}

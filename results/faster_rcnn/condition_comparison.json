@@ -1,0 +1,68 @@
+{
+  "model": "faster_rcnn",
+  "confidence": 0.25,
+  "iou": 0.5,
+  "snow_rule": "weather snowy and timeofday not night. Snowy nights stay in night.",
+  "snow_reused_from_shared_predictions": 0,
+  "snowy_images_inside_shared_1600": {
+    "nighttime": 31,
+    "other": 64
+  },
+  "conditions": {
+    "night": {
+      "images": 400,
+      "mAP": 0.1863,
+      "mAP50": 0.3692,
+      "precision": 0.4002,
+      "recall": 0.6185,
+      "tp": 3429,
+      "fp": 5140,
+      "fn": 2115,
+      "mean_inference_ms": 158.23
+    },
+    "clear": {
+      "images": 400,
+      "mAP": 0.2991,
+      "mAP50": 0.5395,
+      "precision": 0.5511,
+      "recall": 0.7366,
+      "tp": 4535,
+      "fp": 3694,
+      "fn": 1622,
+      "mean_inference_ms": 159.58
+    },
+    "rain": {
+      "images": 400,
+      "mAP": 0.3075,
+      "mAP50": 0.5551,
+      "precision": 0.5237,
+      "recall": 0.7117,
+      "tp": 4326,
+      "fp": 3934,
+      "fn": 1752,
+      "mean_inference_ms": 154.15
+    },
+    "other": {
+      "images": 400,
+      "mAP": 0.2946,
+      "mAP50": 0.5332,
+      "precision": 0.5523,
+      "recall": 0.7284,
+      "tp": 4897,
+      "fp": 3970,
+      "fn": 1826,
+      "mean_inference_ms": 156.85
+    },
+    "snow": {
+      "images": 400,
+      "mAP": 0.2483,
+      "mAP50": 0.4408,
+      "precision": 0.524,
+      "recall": 0.7326,
+      "tp": 4707,
+      "fp": 4276,
+      "fn": 1718,
+      "mean_inference_ms": 1357.97
+    }
+  }
+}

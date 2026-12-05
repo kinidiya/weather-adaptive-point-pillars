@@ -1,0 +1,12 @@
+predicted \ true,person,rider,car,truck,bus,train,motor,bike,traffic light,traffic sign,background
+person,781,12,2,0,0,0,1,1,1,1,814
+rider,3,13,0,0,0,0,0,1,0,0,15
+car,7,2,6004,90,19,1,1,2,2,7,4656
+truck,0,0,52,196,24,0,0,0,0,2,206
+bus,0,0,6,18,56,1,0,0,0,0,73
+train,0,0,0,0,0,0,0,0,0,0,0
+motor,2,0,3,0,0,0,2,0,0,0,12
+bike,1,0,1,0,0,0,1,32,0,0,37
+traffic light,0,0,4,1,0,0,0,0,1673,30,1208
+traffic sign,1,0,9,1,1,1,0,0,36,1963,2002
+background,342,11,1405,65,33,2,4,45,597,697,0
