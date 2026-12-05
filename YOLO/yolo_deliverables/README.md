@@ -72,12 +72,14 @@ python scripts/evaluate_conditions.py
 - Checkpoint saving: Every epoch
 
 **Evaluation**
+
 The same trained YOLO11s model was evaluated on:
 - Full validation set
 - Clear subset
 - Rainy subset
 - Snowy subset
 - Night subset
+
 Evaluation metrics:
 - Precision
 - Recall
