@@ -51,6 +51,7 @@ python scripts/evaluate_conditions.py
 - Validation annotations: 185,526 bounding boxes
 - Number of classes: 10
 - Dataset fraction: 1.0 (100% of training data)
+
 **Model and Environment**
 - Architecture: YOLO11s
 - Framework: Ultralytics 8.4.218
@@ -69,6 +70,7 @@ python scripts/evaluate_conditions.py
 - Pretrained weights: Enabled
 - Number of workers: 8
 - Checkpoint saving: Every epoch
+
 **Evaluation**
 The same trained YOLO11s model was evaluated on:
 - Full validation set
