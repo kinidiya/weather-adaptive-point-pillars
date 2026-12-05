@@ -125,9 +125,9 @@ def save_condition_chart(data: dict[str, dict[str, dict[str, float]]]) -> None:
         ax.grid(axis="y", alpha=0.25)
         ax.set_ylabel("Score")
     handles, labels = axes.flat[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.99))
-    fig.suptitle("BDD100K condition results", y=1.04, fontsize=15)
-    fig.tight_layout(rect=(0, 0.04, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.955))
+    fig.suptitle("BDD100K condition results", y=1.035, fontsize=15)
     fig.savefig(OUT / "condition_metrics.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
