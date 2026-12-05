@@ -1,0 +1,306 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+\overrideIEEEmargins
+
+
+\title{\LARGE \bf
+Evaluating the Robustness of Object Detection Models Under Adverse Weather Conditions
+}
+
+
+\author{Victoria Gaidoukevitch, Diya Kini, Brendan Ohr, and Karthik Vairavan}
+
+
+\begin{document}
+
+
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+
+This paper evaluates the robustness of three object detection
+models: YOLO, Faster R-CNN, and RT-DETR, under varying
+environmental conditions using the BDD100K dataset.
+Performance is evaluated across clear, rainy, snowy, and
+nighttime conditions using standard object detection metrics.
+
+\end{abstract}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{INTRODUCTION}
+
+Reliable object detection is essential for autonomous driving, but adverse weather and poor lighting can significantly reduce the accuracy of perception systems ~\cite{michaelis2019benchmarking}. Rain, snow, and nighttime conditions can obscure vehicles, pedestrians, and other road users, potentially compromising driving safety. 
+
+This project investigates how different object detection models perform under varying environmental conditions by comparing their detection accuracy in clear weather against adverse weather and lighting conditions. The goal is to evaluate model robustness, identify which models are more resilient to these conditions, and understand their respective strengths and limitations.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{RELATED WORK}
+
+Prior work has evaluated object detector robustness across weather and image-quality changes. Michaelis et al. introduced a corruption-robustness benchmark and also evaluated Faster R-CNN on BDD100K condition subsets, including clear, rainy, snowy, and day/night images. They found that nighttime caused a more substantial performance drop than the weather subsets in their setup, while combining clean and stylized training data improved performance under rain, snow, and night conditions~\cite{michaelis2019benchmarking}. This work motivates reporting condition-specific results and separating changes in baseline accuracy from robustness under distribution shifts.
+
+Gupta et al. studied strategies for adverse-weather detection using YOLOv5-L trained with BDD100K data. They compared real all-weather training data with synthetic weather augmentation methods, then evaluated on unseen adverse-weather images from DAWN. Their real all-weather training set gave the strongest overall detection results, while style-transfer augmentation was the strongest of the synthetic-weather approaches; their experiments also found that applying image denoising before detection did not consistently improve detection performance~\cite{gupta2024robust}. In contrast to these studies, the present work compares three detector families---YOLO11s, Faster R-CNN, and RT-DETR---and summarizes their accuracy, condition-specific behavior, inference time, and representative errors. The differing training protocols and evaluation scopes described later in this report limit direct numerical comparison with prior studies.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{METHODOLOGY}
+
+\subsection{Dataset}
+
+% Describe the BDD100K dataset, annotations, and environmental conditions.
+The Berkeley DeepDrive 100K (BDD100K) dataset was used to evaluate object detection performance under varying environmental conditions. BDD100K is a large-scale driving dataset containing images captured in diverse road environments, lighting conditions, and weather scenarios.
+
+The YOLO implementation used ten object categories: person, rider, car, truck, bus, train, motorcycle, bicycle, traffic light, and traffic sign. Annotations were converted into the YOLO format, with bounding boxes assigned to each object category. Environmental metadata was used to organize validation images into four condition-specific subsets: clear, rainy, snowy, and nighttime. These subsets enabled separate evaluations of detection performance under different environmental conditions. The dataset used in the YOLO implementation consisted of approximately 70,000 training images and 10,000 validation images.
+
+% Fill in: Faster R-CNN and RT-DETR
+
+
+
+
+\subsection{Object Detection Models}
+
+% Describe YOLO, Faster R-CNN, and RT-DETR.
+% Include the exact model variants used by the team.
+Three object detection architectures were selected for comparison: YOLO, Faster R-CNN, and Real-Time Detection Transformer (RT-DETR). These models represent different approaches to object detection and provide a basis for evaluating detection performance under varying environmental conditions.
+
+YOLO (You Only Look Once) is a single-stage object detection architecture that predicts object locations and class probabilities directly from an input image. Its unified detection approach enables efficient inference, making it suitable for real-time applications such as autonomous driving.
+In this study, YOLO11s was used to evaluate object detection performance across different weather and lighting conditions. The small model variant was selected to provide a balance between detection accuracy and computational efficiency.
+
+Faster R-CNN is a two-stage object detection architecture. It first uses a Region Proposal Network (RPN) to generate candidate object regions and subsequently classifies these regions and refines their bounding boxes. This approach provides a region-based detection framework for comparison with single-stage architectures.
+
+RT-DETR is a real-time object detection architecture based on the transformer framework. It uses an encoder-decoder structure and object queries to predict object locations and categories. Unlike traditional region-based approaches, RT-DETR performs end-to-end detection without requiring a separate non-maximum suppression step.
+
+These architectures were evaluated to compare their detection accuracy and robustness across different weather and lighting conditions.
+
+
+\subsection{Experimental Setup}
+% Describe training configurations, hardware, image size,
+% batch size, epochs, and other relevant parameters.
+The experimental setup varied depending on the object detection architecture. For the YOLO implementation, the YOLO11s model was trained using the BDD100K training dataset for 50 epochs with an input image resolution of $640 \times 640$ pixels and a batch size of 16. A random seed of 42 was used to improve reproducibility. Model training was performed using the Ultralytics framework (version 8.4.218) with PyTorch (version 2.11.0).
+
+YOLO training was conducted on an NVIDIA A100 GPU using the MIG 3g.40gb configuration on the University of Michigan's Great Lakes high-performance computing cluster. The trained model was subsequently evaluated on validation subsets corresponding to clear, rainy, snowy, and nighttime conditions to assess its performance across different environmental scenarios.
+
+% TODO: describe the same for Faster R-CNN and RT-DETR
+
+
+
+\subsection{Evaluation Metrics}
+
+% Explain precision, recall, mAP@50, mAP@50:95,
+% and inference speed.
+Object detection performance was evaluated using precision, recall, mean Average Precision (mAP), and inference speed. Precision measures the proportion of predicted detections that correctly correspond to ground-truth objects, while recall measures the proportion of ground-truth objects successfully detected by the model.
+
+Mean Average Precision (mAP) was used to evaluate detection accuracy across object categories. Two mAP metrics were considered: mAP@50, which calculates average precision at an Intersection over Union (IoU) threshold of 0.50, and mAP@50:95, which averages performance across IoU thresholds ranging from 0.50 to 0.95 in increments of 0.05. IoU measures the overlap between predicted and ground-truth bounding boxes.
+
+Inference speed was also considered to assess computational efficiency, measured in frames per second (FPS). Together, these metrics provide a basis for comparing detection accuracy and computational performance across different environmental conditions.
+
+% Add anything else that needs to be added to this section
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{RESULTS}
+\subsection{YOLO Results}
+The YOLO training-validation record completed 50 epochs and reports precision 0.7285, recall 0.4790, mAP@0.50 0.5292, and mAP@0.50:0.95 0.2985. This is a high-precision, lower-recall profile at the saved operating point. In Fig.~\ref{fig:yolo_curves}, the clear-condition F1 curve peaks at about 0.53 near confidence 0.215; increasing confidence beyond the peak removes enough true detections that F1 declines. The precision--recall plot reports an all-class mAP@0.50 of about 0.519. Car has the strongest class curve, while rider and especially train are substantially weaker. Condition-level results are summarized below and show the strongest mAP in rain and the weakest in snow.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.47\textwidth]{BoxF1_curve_yolo.png}
+\hfill
+\includegraphics[width=0.47\textwidth]{BoxPR_curve_yolo.png}
+\caption{YOLO clear-condition F1-confidence and precision--recall curves.}
+\label{fig:yolo_curves}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_yolo_clear.png}
+\hfill
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_yolo_rainy.png}\\[2mm]
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_yolo_night.png}
+\hfill
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_yolo_snowy.png}
+\caption{YOLO normalized confusion matrices for clear, rainy, night, and snowy conditions (reading left to right, top to bottom).}
+\label{fig:yolo_confusion_grid}
+\end{figure*}
+
+The YOLO confusion-matrix grid shows strong diagonal detection for cars (about 0.87--0.88 across conditions), people (about 0.79--0.82), and traffic signs (about 0.84--0.86). Rider detection is weaker in the clear, rainy, and night matrices, and train detections are particularly poor. The background row represents missed objects: the train column is especially high, while missed-object fractions for common road users are lower. In the background column, false detections are most often labeled as cars; some car, bus, and truck examples are also confused with one another. These patterns help explain how the aggregate precision can remain high while recall is lower.
+
+\subsection{Faster R-CNN Results}
+Faster R-CNN's saved summary reports precision 0.5331, recall 0.7277, mAP@0.50 0.4633, and mAP@0.50:0.95 0.2547 over its 1,600-image base evaluation. Its profile favors recall relative to the other models. The condition comparison also includes a supplemental 400-image snow evaluation, which is reported separately and is not part of this 1,600-image aggregate.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{faster_rcnn_confusion_by_condition.png}
+\caption{Faster R-CNN normalized confusion matrices generated from the saved per-condition CSV counts. Each row is normalized independently; the false-alarm row is normalized across predicted classes.}
+\label{fig:frcnn_confusion}
+\end{figure*}
+
+In Fig.~\ref{fig:frcnn_confusion}, the main diagonal gives the fraction of each ground-truth class correctly detected, and the final column gives the missed fraction. Car detection is the most consistent strong class (0.75--0.79 across the four groups); person and traffic-light detection are moderate and comparatively stable. Bicycle detection is weaker, with only 0.29--0.43 correctly detected and 0.47--0.69 missed. Bus and truck rows show confusion with other large vehicles as well as missed detections. The final false-alarm row is dominated by car predictions (0.67--0.76 of false alarms, depending on condition), with traffic-light false alarms the next notable group. Because this matrix is row-normalized, these values describe within-class proportions rather than raw error counts.
+
+\subsection{RT-DETR Results}
+RT-DETR's full condition-evaluation row reports precision 0.6541, recall 0.5217, mAP@0.50 0.5580, and mAP@0.50:0.95 0.2911. It has the highest reported aggregate mAP@0.50 among the selected summaries. Its condition-specific results are strongest in snow by both mAP measures and weakest at night. The clear-condition curves in Fig.~\ref{fig:rtdetr_curves} show an all-class F1 peak near 0.55 around confidence 0.4; as with YOLO, stricter thresholds eventually lower recall and then F1. The clear precision--recall plot reports all-class mAP@0.50 near 0.539. Its class curves show the strongest AP for car (0.732), followed by traffic sign (0.667) and person (0.641), while train is near zero (0.001).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.47\textwidth]{BoxF1_curve_rtdetr.png}
+\hfill
+\includegraphics[width=0.47\textwidth]{BoxPR_curve_rtdetr.png}
+\caption{RT-DETR clear-condition F1-confidence and precision--recall curves.}
+\label{fig:rtdetr_curves}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_rtdetr_clear.png}
+\hfill
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_rtdetr_rainy.png}\\[2mm]
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_rtdetr_night.png}
+\hfill
+\includegraphics[width=0.47\textwidth]{confusion_matrix_normalized_rtdetr_snowy.png}
+\caption{RT-DETR normalized confusion matrices for clear, rainy, night, and snowy conditions (reading left to right, top to bottom).}
+\label{fig:rtdetr_confusion_grid}
+\end{figure*}
+
+The RT-DETR confusion grid has strong diagonal values for person (about 0.84--0.87), car (0.85--0.87), bicycle (0.70--0.82), and traffic sign (0.84--0.86) across the four conditions. Bus, truck, rider, and motorcycle are less consistent; motorcycle correct-detection fractions range from roughly 0.33 in snow to 0.55 in clear. The background row indicates missed objects, with train misses prominent in several conditions, matching its weak precision--recall curve. The background column shows false positives, especially car and traffic-sign predictions. Some bus and truck ground truth is also assigned to car, illustrating residual confusion among visually similar vehicle classes.
+
+\subsection{Overall Quantitative Results}
+Table~\ref{tab:overall} summarizes the available aggregate metrics. Each row comes from a different saved artifact: Faster R-CNN's summary JSON, RT-DETR's full condition-evaluation row, and YOLO's final saved training-validation row. The counts and evaluation scopes are therefore not identical.
+
+\begin{table}[t]
+\centering
+\caption{Overall Metrics from the Selected Result Folders}
+\label{tab:overall}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lrrrrl}
+\toprule
+Model & Precision & Recall & mAP@0.50 & mAP@0.50:0.95 & Source \\
+\midrule
+Faster R-CNN & 0.5331 & 0.7277 & 0.4633 & 0.2547 & JSON \\
+RT-DETR & 0.6541 & 0.5217 & 0.5580 & 0.2911 & Eval. \\
+YOLO & 0.7285 & 0.4790 & 0.5292 & 0.2985 & Epoch 50 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The saved aggregate numbers suggest different operating profiles. As summarized in Fig.~\ref{fig:overall}, Faster R-CNN reports the highest recall, YOLO the highest precision, RT-DETR the highest mAP@0.50, and YOLO the highest mAP@0.50:0.95 by a small margin over RT-DETR. These differences are descriptive; they do not establish which model would win on a shared sample.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{overall_metrics.png}
+\caption{Overall values as saved in the three model result folders. Evaluation sources differ.}
+\label{fig:overall}
+\end{figure}
+
+\subsection{Performance Across Environmental Conditions}
+Table~\ref{tab:conditions} reports condition-level precision, recall, mAP@0.50, mAP@0.50:0.95, and inference time when available. Dashes indicate values not provided by the selected artifact. Faster R-CNN has an additional \emph{other} group; that row is omitted here because the other model folders do not provide a directly matching category.
+
+\begin{table*}[t]
+\centering
+\label{tab:conditions}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Condition & Model & Images & Precision & Recall & mAP@0.50 & mAP@0.50:0.95 & Inference (ms/image) \\
+\midrule
+Clear & Faster R-CNN & 400 & 0.5480 & 0.7202 & 0.5100 & -- & 19.89 \\
+Clear & RT-DETR & -- & 0.6139 & 0.5039 & 0.5392 & 0.2757 & 9.43 \\
+Clear & YOLO & 5,346 & 0.7057 & 0.4753 & 0.5191 & 0.2913 & 1.332 \\
+\addlinespace
+Rainy & Faster R-CNN & 400 & 0.5320 & 0.7397 & 0.5761 & -- & 19.89 \\
+Rainy & RT-DETR & -- & 0.7280 & 0.5125 & 0.5411 & 0.2917 & 9.47 \\
+Rainy & YOLO & 738 & 0.7597 & 0.4643 & 0.5270 & 0.3009 & 1.329 \\
+\addlinespace
+Night & Faster R-CNN & 400 & 0.4905 & 0.7329 & 0.5241 & -- & 19.89 \\
+Night & RT-DETR & -- & 0.5875 & 0.4919 & 0.5241 & 0.2689 & 9.44 \\
+Night & YOLO & 3,929 & 0.6992 & 0.4743 & 0.5152 & 0.2844 & 1.338 \\
+\addlinespace
+Snowy & Faster R-CNN & 400 & 0.5262 & 0.7216 & 0.4396 & -- & 19.89 \\
+Snowy & RT-DETR & -- & 0.7393 & 0.5302 & 0.5826 & 0.3078 & 9.49 \\
+Snowy & YOLO & 769 & 0.7267 & 0.4521 & 0.4980 & 0.2805 & 1.398 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Faster R-CNN reports the highest recall in each of the four listed conditions, between 0.7216 and 0.7397. YOLO reports the highest precision in each condition, between 0.6992 and 0.7597. RT-DETR has the strongest reported mAP@0.50 for clear, rainy, and snowy conditions; at night, its value is effectively tied with Faster R-CNN after rounding. The snowy mAP@0.50 values show the largest spread: 0.5826 for RT-DETR, 0.4980 for YOLO, and 0.4396 for Faster R-CNN. Figure~\ref{fig:condition_metrics} visualizes the same precision, recall, mAP@0.50, and derived F1 tradeoffs by condition. Because the sample definitions differ, these patterns should be validated on aligned image IDs before being treated as model advantages.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{condition_metrics.png}
+\caption{Per-condition precision, recall, mAP@0.50, and F1 derived from the saved precision/recall pairs. The groups are not fully aligned across models.}
+\label{fig:condition_metrics}
+\end{figure}
+
+\subsection{Confidence Curves and Confusion Matrices}
+The YOLO and RT-DETR curve figures included here are for the clear condition. Their class-specific lines and all-class curve show how changing confidence trades recall for precision; the precision--recall plots also display per-class AP and the all-class mAP@0.50. The current report does not include a Faster R-CNN confidence-curve panel, so threshold-curve comparisons are limited to YOLO and RT-DETR.
+
+The confusion-matrix grids show all four conditions for each model. YOLO and RT-DETR plots place true classes on the horizontal axis and predicted classes on the vertical axis; the background row represents missed objects and the background column represents false positives. Faster R-CNN's generated matrices use ground-truth classes as rows, predicted classes plus a missed column, and a false-alarm row. The matrix normalizations and axis conventions therefore differ, so the grids support within-model error analysis and broad pattern checks rather than direct cell-by-cell ranking. Their normalized values also do not show the underlying sample counts.
+
+\subsection{Inference Time}
+The reported condition inference times are approximately 1.33--1.40 ms/image for YOLO, 9.42--9.49 ms/image for RT-DETR, and 19.89 ms/image for Faster R-CNN. These numbers are not directly comparable: Faster R-CNN explicitly reports an A100 MIG device, RT-DETR's condition CSV omits hardware, and YOLO's CSV does not identify the selected device model or fully specify timing boundaries.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{inference_time.png}
+\caption{Inference times recorded by each evaluation pipeline. Hardware and measurement scope differ.}
+\label{fig:inference}
+\end{figure}
+
+\subsection{Qualitative Failure Analysis}
+Representative failure images suggest that scene complexity and object scale contribute to errors across models. Small or distant vehicles, partial occlusion, and closely spaced traffic recur in the saved examples. Night scenes add low contrast and glare, while rain and snow can reduce the separation between vehicles, road surfaces, and the background. These are visual associations in selected examples and should be treated as plausible contributors rather than established causes.
+
+For YOLO, the night examples \texttt{b1c81faa-3df17267.jpg} and \texttt{b1ca2e5d-84cf9134.jpg} show dark road scenes with small or distant traffic; the per-image records report 2 and 18 missed objects, respectively. The second image is especially crowded (35 ground-truth objects). In the rainy example \texttt{b1e1a7b8-65ec7612.jpg}, 5 objects are missed and 5 false detections are recorded, consistent with the difficulty of separating traffic in a wet, reflective scene. Across the saved YOLO condition summaries, missed detections are more common than extra detections: missed objects are about 32--35\% of ground-truth objects, compared with about 18--20\% extra detections per ground-truth object. Rain has the lowest recall of these subsets (0.642), while snow has the highest (0.658). The clear and night groups overlap substantially, so their examples should not be interpreted as independent samples.
+
+The Faster R-CNN example \texttt{b1cd1e94-26dd524f.jpg} illustrates a different error balance in the available comparison-run records: among 19 ground-truth objects, 13 are matched, 4 are missed, and 19 false detections are counted; 2 additional matches have class errors. The rainy example \texttt{b1e1a7b8-65ec7612.jpg} has 16 false detections alongside 3 missed objects. This pattern is consistent with the comparison-run summaries, which show many extra detections, particularly for night scenes, and with the images' overlapping boxes in dense traffic. These per-image counts and rendered examples are from the separate 11-epoch Faster R-CNN comparison run in \texttt{Faster R-CNN/frcnn\_deliverables}; they are not confirmed visualizations of the 42-epoch checkpoint summarized elsewhere in this report.
+
+For RT-DETR, the selected run contains condition validation prediction grids rather than a curated, per-image failure list. Its night grid includes \texttt{b1ca2e5d-84cf9134.jpg} and \texttt{b1cd1e94-26dd524f.jpg}; the rendered predictions show crowded labels and multiple nearby boxes around traffic, making small-object localization and class assignment worth closer inspection. Since per-image matched detections and false positives are not provided for these images, the visual grid does not establish their failure counts. Older RT-DETR failure renders in \texttt{results/rtdetr/examples/failures} are from a different run and are therefore not used as quantitative evidence for the selected \texttt{rtdetr\_bdd} checkpoint.
+
+Overall, the available evidence points to a more miss-heavy error profile for YOLO and a more extra-detection-heavy profile in the separate Faster R-CNN comparison run. For RT-DETR, the rendered night predictions suggest similar challenges in crowded, low-light scenes, but its selected result artifacts do not support a comparable per-image error breakdown. A controlled comparison would render all three selected checkpoints on identical image IDs with the same confidence and IoU matching rules.
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{DISCUSSION}
+
+The three models show different accuracy tradeoffs. In the saved aggregate results, Faster R-CNN has the highest recall (0.7277), YOLO has the highest precision (0.7285), and RT-DETR has the highest mAP@0.50 (0.5580); YOLO has a slightly higher mAP@0.50:0.95 than RT-DETR. Condition-level results broadly preserve these profiles: Faster R-CNN reports the highest recall and YOLO the highest precision in each listed condition, while RT-DETR leads mAP@0.50 in clear, rainy, and snowy conditions and is close to Faster R-CNN at night. RT-DETR's strongest reported condition is snow and its weakest is night. YOLO's mAP@0.50 is strongest in rain and weakest in snow. The condition curves and confusion matrices add class-level detail: common classes such as car and person are detected more reliably than train, while smaller or visually similar classes and vehicle categories remain challenging.
+
+The qualitative examples are consistent with errors on small or distant objects, occlusion, and dense traffic, with low light and glare especially visible in night scenes. The saved YOLO analysis is more miss-heavy; the separate Faster R-CNN comparison-run examples show many extra detections, especially in cluttered scenes. RT-DETR's selected validation grids also show crowded predictions at night, but its artifacts do not provide per-image failure counts for a direct comparison. Speed measurements favor YOLO (about 1.33--1.40 ms/image), followed by RT-DETR (9.42--9.49 ms/image) and Faster R-CNN (19.89 ms/image), although hardware and timing procedures differ.
+
+These comparisons are descriptive because the aggregate metrics and some qualitative examples come from different evaluation artifacts, sample scopes, and checkpoints. In particular, the Faster R-CNN failure examples are from a separate 11-epoch comparison run, and condition subsets overlap. A definitive ranking would require evaluating the exact selected checkpoints on identical image IDs with shared matching, confidence, and timing procedures.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{CONCLUSION AND FUTURE WORK}
+
+% Summarize the main findings and discuss future improvements.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% GitHub repository
+The implementation and experimental results are available at:
+%\url{https://github.com/YOUR-TEAM-REPOSITORY}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+

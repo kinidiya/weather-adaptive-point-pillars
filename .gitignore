@@ -5,6 +5,7 @@ __pycache__/
 venv/
 
 Dataset/raw/*
+Dataset/*
 !Dataset/raw/.gitkeep
 *.zip
 *.pt
@@ -13,3 +14,5 @@ Faster R-CNN/samples/
 
 # Faster R-CNN raw predictions (35 MB), kept local
 Faster R-CNN/frcnn_deliverables/condition_evaluation/raw_predictions.json.gz
+
+results/comparison/latex_reports/*

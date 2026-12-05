@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{array}
+\title{BDD100K Weather-Condition Comparison of Three Object Detectors}
+\author{}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\section{Scope}
+This report summarizes the saved results for Faster R-CNN (\texttt{faster\_rcnn\_finetuned\_42ep}), RT-DETR (\texttt{rtdetr\_bdd}), and YOLO (\texttt{yolo}). The result folders use different evaluation subsets, score thresholds, and timing setups. The numeric comparisons below describe the saved artifacts; they do not establish a strict ranking on one shared benchmark.
+
+\section{Overall metrics}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrl}
+\toprule
+Model & Precision & Recall & mAP@0.50 & mAP@0.50:0.95 & Source \\
+\midrule
+Faster R-CNN & 0.5331 & 0.7277 & 0.4633 & 0.2547 & Summary JSON \\
+RT-DETR & 0.6541 & 0.5217 & 0.5580 & 0.2911 & Full condition evaluation \\
+YOLO & 0.7272 & 0.4790 & 0.5283 & 0.2980 & Training validation, epoch 48 \\
+\bottomrule
+\end{tabular}
+\caption{Overall values taken from each selected folder's available aggregate artifact.}
+\end{table}
+
+The displayed overall values suggest a precision-recall tradeoff: Faster R-CNN has the highest recall, while YOLO has the highest precision. RT-DETR has the highest mAP@0.50, and YOLO has the highest mAP@0.50:0.95 by a small margin over RT-DETR. These values come from different sources and should be re-evaluated on shared image IDs before drawing a definitive ranking.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{../graphs/overall_metrics.png}
+\caption{Overall metrics from the saved result artifacts. Sources and validation scopes differ.}
+\end{figure}
+
+\section{Per-condition metrics}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Condition & Model & Precision & Recall & mAP@0.50 \\
+\midrule
+Clear & Faster R-CNN & 0.548 & 0.720 & 0.510 \\
+ & RT-DETR & 0.614 & 0.504 & 0.539 \\
+ & YOLO & 0.706 & 0.475 & 0.519 \\
+\addlinespace
+Rainy & Faster R-CNN & 0.532 & 0.740 & 0.576 \\
+ & RT-DETR & 0.728 & 0.512 & 0.541 \\
+ & YOLO & 0.760 & 0.464 & 0.527 \\
+\addlinespace
+Night & Faster R-CNN & 0.491 & 0.733 & 0.524 \\
+ & RT-DETR & 0.588 & 0.492 & 0.524 \\
+ & YOLO & 0.699 & 0.474 & 0.515 \\
+\addlinespace
+Snowy & Faster R-CNN & 0.526 & 0.722 & 0.440 \\
+ & RT-DETR & 0.739 & 0.530 & 0.583 \\
+ & YOLO & 0.727 & 0.452 & 0.498 \\
+\bottomrule
+\end{tabular}
+\caption{Saved per-condition point metrics. Values are rounded to three decimal places.}
+\end{table}
+
+Across the reported condition rows, Faster R-CNN has higher recall in each condition. YOLO has the highest precision in each condition. RT-DETR has the highest reported mAP@0.50 for clear, rain, and snow, and is effectively tied with Faster R-CNN at night after rounding. Snow has the largest spread in reported mAP@0.50: RT-DETR 0.5826, YOLO 0.4980, and Faster R-CNN 0.4396.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{../graphs/condition_metrics.png}
+\caption{Condition precision, recall, mAP@0.50, and F1 calculated from each saved precision/recall pair. YOLO condition subsets overlap, and model evaluation scopes differ.}
+\end{figure}
+
+\section{Inference time}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../graphs/inference_time.png}
+\caption{Recorded per-condition inference times. Hardware and measurement scope are not aligned.}
+\end{figure}
+
+YOLO reports the lowest raw latency (about 1.33--1.40 ms/image), followed by RT-DETR (about 9.42--9.49 ms/image), then Faster R-CNN (19.89 ms/image). Faster R-CNN explicitly used an A100 MIG. The RT-DETR per-condition CSV omits hardware details, while YOLO's evaluator selects device 0 without identifying it in the output. These numbers must not be treated as a controlled speed test.
+
+\section{Curves, confusion matrices, and error review}
+YOLO and RT-DETR include per-condition F1-confidence, precision-confidence, recall-confidence, precision-recall curves, and confusion matrix plots. Faster R-CNN includes per-condition numeric confusion CSVs but no matching curve plots in the selected folder. Since the confidence curves and confusion matrices are generated from different evaluation scopes, use them to inspect each model's behavior rather than compare individual curve coordinates as a common test.
+
+\section{Important comparability limits}
+\begin{enumerate}
+  \item Faster R-CNN's summary says 1,600 images and four conditions, but its condition comparison lists five groups of 400 images, including snow, totaling 2,000. Its ground-truth file covers 10,000 images. The selected artifacts therefore have inconsistent scopes.
+  \item YOLO's condition sample counts are 5,346 clear, 3,929 night, 738 rainy, and 769 snowy. The clear and night groups overlap and are not balanced like Faster R-CNN's saved condition rows.
+  \item The RT-DETR CSV has a full row and condition rows, but does not include condition sample counts or full hardware metadata.
+  \item Precision and recall depend on confidence thresholds; those settings are not documented consistently for all selected outputs. Timing scope and hardware are also inconsistent.
+\end{enumerate}
+
+A rigorous comparison should evaluate all three checkpoints on identical image IDs, use the same class mapping, image size, IoU matching rule, confidence sweep, and mutually exclusive condition labels, then benchmark latency on the same hardware with the same warm-up and timing boundaries.
+
+\end{document}
