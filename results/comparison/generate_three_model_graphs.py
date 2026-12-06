@@ -154,21 +154,27 @@ def save_overall_chart(data: dict[str, dict[str, float]]) -> None:
     plt.close(fig)
 
 
+SPEED = ROOT / "results" / "comparison" / "speed_benchmark" / "speed_results.json"
+SPEED_NAME = {"Faster R-CNN": "Faster R-CNN", "RT-DETR": "RT-DETR-L", "YOLO": "YOLO11s"}
+
+
 def save_latency_chart(data: dict[str, dict[str, dict[str, float]]]) -> None:
-    # Timing scope differs per model (TIMING_SCOPE); state it in the figure caption, not on the chart.
-    order = ["clear", "rainy", "night", "snowy"]
+    """Same-GPU, same-scope benchmark (speed_benchmark/bench_speed.py): decoded image in memory to
+    boxes on the host, incl. preprocessing and NMS, FP16, 640, confidence 0.25, median of 256 images."""
+    bench = json.loads(SPEED.read_text())["results"]
+    settings = [("conf0.25_batch1", "Batch 1 (latency)"), ("conf0.25_batch16", "Batch 16 (throughput)")]
     fig, ax = plt.subplots(figsize=(10, 5.5))
-    x = np.arange(len(order))
+    x = np.arange(len(settings))
     width = 0.24
     for i, model in enumerate(MODELS):
-        vals = [data[model][c]["inference_ms"] for c in order]
+        vals = [bench[key][SPEED_NAME[model]]["ms_per_image_median"] for key, _ in settings]
         bars = ax.bar(x + (i - 1) * width, vals, width, color=COLORS[model], label=model)
         for bar, value in zip(bars, vals):
             ax.annotate(f"{value:.1f}", (bar.get_x() + bar.get_width() / 2, value),
-                        xytext=(0, 3), textcoords="offset points", ha="center", fontsize=7)
-    ax.set_xticks(x, [c.title() for c in order])
+                        xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
+    ax.set_xticks(x, [label for _, label in settings])
     ax.set_ylabel("Inference time (ms/image)")
-    ax.set_title("Per-condition inference time")
+    ax.set_title("End-to-end inference time, same GPU (A100 MIG 3g.40gb)")
     ax.grid(axis="y", alpha=0.25)
     ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.06))
     fig.tight_layout(rect=(0, 0, 1, 0.94))

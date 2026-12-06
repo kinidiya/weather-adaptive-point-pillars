@@ -43,15 +43,22 @@ All numbers here are the three trained models on one evaluation standard: the fu
 - **Training length is a confound.** Faster R-CNN trained 11 epochs, the other two 50. At epoch 11 YOLO was at mAP50 0.494 and mAP50-95 0.273 (`results_complete.csv`), close to Faster R-CNN's 0.498 and 0.263 at the same point. Longer Faster R-CNN runs restarted the learning rate at each 8-hour Great Lakes job and ended lower (0.254), so the 11-epoch model is the reported one.
 - **Night is the hardest condition for YOLO and RT-DETR** on mAP50-95; for Faster R-CNN, snow and night are tied.
 
-## Inference time (not a speed ranking)
+## Inference time (same GPU, same scope)
 
-Reported per-image times: YOLO about 1.3 to 1.4 ms, RT-DETR about 9.4 to 9.5 ms, Faster R-CNN 12.3 ms. The scopes differ: YOLO's figure is Ultralytics' forward pass only (FP16, batch 16, NMS excluded); Faster R-CNN's is the whole torchvision forward at batch 16 on an A100 MIG 3g.40gb slice, including its own resize and NMS (20.6 ms at batch 1, `Faster R-CNN/frcnn_deliverables/condition_evaluation/speed.json`); RT-DETR's scope and hardware were not recorded. Ordering YOLO < RT-DETR < Faster R-CNN is plausible from the architectures, but the gaps should not be quoted as measured differences until all three are timed with the same scope on the same GPU.
+Measured by `speed_benchmark/bench_speed.py` (job log and `speed_results.json` in the same folder): all three on one A100 80GB MIG 3g.40gb slice, FP16, 640 input, 256 BDD100K val images, median per image. The timer covers a decoded image in host memory through host-to-device copy, each model's own preprocessing, forward, postprocessing (decoding, NMS for YOLO and Faster R-CNN) and boxes back on the host. Faster R-CNN uses the trained 11-epoch weights; YOLO11s and RT-DETR-L use the public COCO checkpoints of the same architectures (trained BDD checkpoints are in private scratch folders), which time the same apart from an 80-class head.
+
+| ms/image (confidence 0.25) | YOLO11s | RT-DETR-L | Faster R-CNN |
+|---|---:|---:|---:|
+| Batch 1 (latency) | **8.5** | 29.9 | 20.2 |
+| Batch 16 (throughput) | **2.4** | 6.7 | 12.5 |
+
+At confidence 0.001 (the mAP setting) the numbers move by under 1 ms. At batch 16 the order is YOLO, RT-DETR, Faster R-CNN, with YOLO about 2.8x faster than RT-DETR and 5.2x faster than Faster R-CNN (the earlier 1.3 vs 12.3 ms looked like 9x because YOLO's figure was the forward pass alone). At batch 1 the GPU is underused and per-layer launch overhead dominates, so RT-DETR-L, with many small transformer kernels, is slowest; Ultralytics' own split puts 29.8 of its 30 ms in the forward pass. The earlier per-pipeline figures (YOLO 1.3 ms forward only, RT-DETR 9.4 ms unrecorded scope, Faster R-CNN 12.3 ms) should not be compared with each other.
 
 ## Charts
 
 - [`graphs/overall_metrics.png`](graphs/overall_metrics.png): overall precision, recall, mAP50, mAP50-95.
 - [`graphs/condition_metrics.png`](graphs/condition_metrics.png): the four metrics by condition.
-- [`graphs/inference_time.png`](graphs/inference_time.png): reported times with each pipeline's timing scope.
+- [`graphs/inference_time.png`](graphs/inference_time.png): same-GPU benchmark, batch 1 and batch 16.
 - [`graphs/faster_rcnn_confusion_by_condition.png`](graphs/faster_rcnn_confusion_by_condition.png): Faster R-CNN confusion matrices from its Ultralytics-style evaluation, column-normalized like the YOLO (`results/yolo/yolo_deliverables/condition_evaluation/<condition>/`) and RT-DETR (`results/rtdetr_bdd/condition_evaluation/<condition>/`) matrices.
 
 ## Older files in this folder (pretrained models, different standard)

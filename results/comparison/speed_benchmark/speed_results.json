@@ -1,0 +1,133 @@
+{
+  "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+  "images": 256,
+  "image_size": [
+    720,
+    1280,
+    3
+  ],
+  "torch": "2.11.0+cu128",
+  "results": {
+    "conf0.001_batch1": {
+      "YOLO11s": {
+        "ms_per_image_median": 8.791,
+        "ms_per_image_mean": 8.926,
+        "ms_per_image_p90": 9.448,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.375,
+          "inference": 8.281,
+          "postprocess": 0.984
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 30.412,
+        "ms_per_image_mean": 30.532,
+        "ms_per_image_p90": 31.023,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.354,
+          "inference": 29.792,
+          "postprocess": 0.429
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 20.922,
+        "ms_per_image_mean": 21.082,
+        "ms_per_image_p90": 21.78,
+        "calls": 256
+      }
+    },
+    "conf0.001_batch16": {
+      "YOLO11s": {
+        "ms_per_image_median": 2.404,
+        "ms_per_image_mean": 2.565,
+        "ms_per_image_p90": 2.83,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.16,
+          "inference": 0.937,
+          "postprocess": 0.691
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 6.687,
+        "ms_per_image_mean": 6.697,
+        "ms_per_image_p90": 6.718,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.311,
+          "inference": 5.01,
+          "postprocess": 0.308
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 13.102,
+        "ms_per_image_mean": 12.886,
+        "ms_per_image_p90": 13.153,
+        "calls": 16
+      }
+    },
+    "conf0.25_batch1": {
+      "YOLO11s": {
+        "ms_per_image_median": 8.451,
+        "ms_per_image_mean": 8.416,
+        "ms_per_image_p90": 8.482,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 0.85,
+          "inference": 7.749,
+          "postprocess": 0.926
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 29.88,
+        "ms_per_image_mean": 30.251,
+        "ms_per_image_p90": 31.631,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.358,
+          "inference": 30.015,
+          "postprocess": 0.44
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 20.182,
+        "ms_per_image_mean": 20.337,
+        "ms_per_image_p90": 20.791,
+        "calls": 256
+      }
+    },
+    "conf0.25_batch16": {
+      "YOLO11s": {
+        "ms_per_image_median": 2.381,
+        "ms_per_image_mean": 2.382,
+        "ms_per_image_p90": 2.416,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.019,
+          "inference": 0.933,
+          "postprocess": 0.635
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 6.684,
+        "ms_per_image_mean": 6.688,
+        "ms_per_image_p90": 6.731,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.552,
+          "inference": 5.007,
+          "postprocess": 0.31
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 12.491,
+        "ms_per_image_mean": 12.489,
+        "ms_per_image_p90": 12.512,
+        "calls": 16
+      }
+    }
+  },
+  "ultralytics": "8.4.218"
+}
