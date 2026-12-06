@@ -155,34 +155,82 @@ def save_overall_chart(data: dict[str, dict[str, float]]) -> None:
 
 
 SPEED = ROOT / "results" / "comparison" / "speed_benchmark" / "speed_results.json"
+SPEED_BY_CONDITION = ROOT / "results" / "comparison" / "speed_benchmark" / "speed_by_condition.json"
 SPEED_NAME = {"Faster R-CNN": "Faster R-CNN", "RT-DETR": "RT-DETR-L", "YOLO": "YOLO11s"}
 
 
 def save_latency_chart(data: dict[str, dict[str, dict[str, float]]]) -> None:
     """Same-GPU, same-scope benchmark (speed_benchmark/bench_speed.py): decoded image in memory to
     boxes on the host, incl. preprocessing and NMS, FP16, 640, confidence 0.25, median of 256 images."""
-    bench = json.loads(SPEED.read_text())["results"]
-    settings = [("conf0.25_batch1", "Batch 1 (latency)"), ("conf0.25_batch16", "Batch 16 (throughput)")]
-    fig, ax = plt.subplots(figsize=(10, 5.5))
-    x = np.arange(len(settings))
+    # Per-condition benchmark: 256 images from each condition group, same layout as condition_metrics.png
+    bench = json.loads(SPEED_BY_CONDITION.read_text())["results"]
+    order = ["clear", "rainy", "night", "snowy"]
+    panels = [(1, "Batch 1 (one image at a time)"), (16, "Batch 16")]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), sharey=True)
+    x = np.arange(len(order))
     width = 0.24
-    for i, model in enumerate(MODELS):
-        vals = [bench[key][SPEED_NAME[model]]["ms_per_image_median"] for key, _ in settings]
-        bars = ax.bar(x + (i - 1) * width, vals, width, color=COLORS[model], label=model)
-        for bar, value in zip(bars, vals):
-            ax.annotate(f"{value:.1f}", (bar.get_x() + bar.get_width() / 2, value),
-                        xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
-    ax.set_xticks(x, [label for _, label in settings])
-    ax.set_ylabel("Inference time (ms/image)")
-    ax.set_title("End-to-end inference time, same GPU (A100 MIG 3g.40gb)")
-    ax.grid(axis="y", alpha=0.25)
-    ax.legend(frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.06))
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    for ax, (bs, title) in zip(axes, panels):
+        for i, model in enumerate(MODELS):
+            vals = [bench[f"{c}_conf0.25_batch{bs}"][SPEED_NAME[model]]["ms_per_image_median"] for c in order]
+            bars = ax.bar(x + (i - 1) * width, vals, width, color=COLORS[model], label=model)
+            for bar, value in zip(bars, vals):
+                ax.annotate(f"{value:.1f}", (bar.get_x() + bar.get_width() / 2, value),
+                            xytext=(0, 3), textcoords="offset points", ha="center", fontsize=7)
+        ax.set_title(title)
+        ax.set_xticks(x, [c.title() for c in order])
+        ax.grid(axis="y", alpha=0.25)
+        ax.set_ylabel("Inference time (ms/image)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.9))
+    fig.suptitle("Per-condition inference time, same GPU", y=1.03, fontsize=15)
     fig.savefig(OUT / "inference_time.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
 def save_faster_rcnn_confusions() -> None:
+    """Faster R-CNN confusion matrices drawn the way Ultralytics draws the YOLO and RT-DETR ones
+    (ConfusionMatrix.plot, normalize=True): one 12x9 in figure per condition at 250 dpi, seaborn
+    Blues heatmap with colorbar, columns normalized, cells under 0.005 blank, title
+    "Confusion Matrix Normalized". Also tiles the four into faster_rcnn_confusion_by_condition.png
+    (clear, rainy / night, snowy, the same order as the report's YOLO and RT-DETR grids)."""
+    import seaborn as sn
+    from matplotlib.image import imread
+
+    order = ["clear", "rainy", "night", "snowy"]
+    paths = []
+    for condition in order:
+        rows = list(csv.reader((FRCNN_EVAL / condition / "confusion_matrix.csv").open(newline="")))
+        labels = rows[0][1:]
+        counts = np.asarray([[float(v) for v in row[1:]] for row in rows[1:]])
+        array = counts / (counts.sum(0).reshape(1, -1) + 1e-9)
+        array[array < 0.005] = np.nan
+        fig = plt.figure(figsize=(12, 9))
+        ax = fig.add_axes([0.235, 0.24, 0.535, 0.70])          # same placement as the Ultralytics plots
+        cax = fig.add_axes([0.805, 0.24, 0.025, 0.70])
+        sn.heatmap(array, ax=ax, cbar_ax=cax, annot=True, annot_kws={"size": 11}, cmap="Blues", fmt=".2f",
+                   square=False, vmin=0.0, xticklabels=labels, yticklabels=labels).set_facecolor((1, 1, 1))
+        ax.tick_params(axis="both", which="both", length=4, width=1, labelsize=16, left=True, bottom=True)
+        plt.setp(ax.get_xticklabels(), rotation=90)
+        plt.setp(ax.get_yticklabels(), rotation=0)
+        cax.tick_params(labelsize=14, length=4)
+        ax.set_xlabel("True", fontsize=12, labelpad=25)
+        ax.set_ylabel("Predicted", fontsize=12, labelpad=25)
+        ax.set_title("Confusion Matrix Normalized", fontsize=12, pad=25)
+        path = OUT / f"confusion_matrix_normalized_frcnn_{condition}.png"
+        fig.savefig(path, dpi=250)
+        plt.close(fig)
+        paths.append(path)
+    fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+    for ax, path in zip(axes.flat, paths):
+        ax.imshow(imread(path))
+        ax.axis("off")
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0, wspace=0.02, hspace=0.02)
+    fig.savefig(OUT / "faster_rcnn_confusion_by_condition.png", dpi=180)
+    plt.close(fig)
+
+
+def _old_faster_rcnn_confusions() -> None:
     """Faster R-CNN Ultralytics-style confusion matrices, normalized like the YOLO and RT-DETR ones.
 
     Rows are predicted class, columns are true class, both with a background entry; each column is
@@ -212,11 +260,7 @@ def save_faster_rcnn_confusions() -> None:
                     ax.text(j, i, f"{value:.2f}", ha="center", va="center",
                             color="white" if value > 0.55 else "black", fontsize=6.5)
     fig.suptitle("Faster R-CNN normalized confusion matrices by condition", fontsize=14)
-    fig.text(0.5, 0.02,
-             "Columns (true class) sum to 1, as in the YOLO and RT-DETR matrices. Background row = missed; "
-             "background column = false positives. Full BDD100K val, same condition groups.",
-             ha="center", fontsize=9)
-    fig.tight_layout(rect=(0.02, 0.05, 0.98, 0.95), w_pad=2.5, h_pad=2.5)
+    fig.tight_layout(rect=(0.02, 0, 0.98, 0.95), w_pad=2.5, h_pad=2.5)
     fig.savefig(OUT / "faster_rcnn_confusion_by_condition.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 

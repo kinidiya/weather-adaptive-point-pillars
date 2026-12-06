@@ -54,17 +54,31 @@ def main():
     ap.add_argument("--scripts", required=True, help="frcnn_deliverables/scripts (for build_model)")
     ap.add_argument("--n", type=int, default=256)
     ap.add_argument("--out", default="speed_results.json")
+    ap.add_argument("--subsets", default="", help="subsets.json: time each victoria/<condition> list separately")
     a = ap.parse_args()
 
     torch.backends.cudnn.benchmark = True
-    names = sorted(Path(a.images).glob("*.jpg"))
-    random.Random(535).shuffle(names)
-    names = names[: a.n]
-    imgs_bgr = [cv2.imread(str(p)) for p in names]                 # decoded once, outside timing
-    imgs_rgb = [cv2.cvtColor(im, cv2.COLOR_BGR2RGB) for im in imgs_bgr]
     dev = torch.device("cuda")
-    out = {"device": torch.cuda.get_device_name(0), "images": len(names),
-           "image_size": list(imgs_bgr[0].shape), "torch": torch.__version__, "results": {}}
+
+    def load(names):
+        bgr = [cv2.imread(str(Path(a.images) / n)) for n in names]  # decoded once, outside timing
+        return bgr, [cv2.cvtColor(im, cv2.COLOR_BGR2RGB) for im in bgr]
+
+    if a.subsets:
+        subs = json.loads(Path(a.subsets).read_text())
+        groups = {}
+        for cond in ("clear", "rainy", "night", "snowy"):
+            names = sorted(subs[f"victoria/{cond}"])
+            random.Random(535).shuffle(names)
+            groups[cond] = names[: a.n]
+        settings = [(0.25, 1), (0.25, 16)]
+    else:
+        names = sorted(p.name for p in Path(a.images).glob("*.jpg"))
+        random.Random(535).shuffle(names)
+        groups = {"all": names[: a.n]}
+        settings = [(0.001, 1), (0.001, 16), (0.25, 1), (0.25, 16)]
+    out = {"device": torch.cuda.get_device_name(0), "images_per_group": a.n,
+           "torch": torch.__version__, "results": {}}
 
     from ultralytics import RTDETR, YOLO
     import ultralytics
@@ -85,11 +99,12 @@ def main():
     yolo = YOLO("yolo11s.pt")
     rtdetr = RTDETR("rtdetr-l.pt")
 
-    for conf in (0.001, 0.25):
-        for bs in (1, 16):
+    for group, names in groups.items():
+      imgs_bgr, imgs_rgb = load(names)
+      for conf, bs in settings:
             batches = [imgs_bgr[i:i + bs] for i in range(0, len(imgs_bgr) - bs + 1, bs)]
             batches_rgb = [imgs_rgb[i:i + bs] for i in range(0, len(imgs_rgb) - bs + 1, bs)]
-            key = f"conf{conf}_batch{bs}"
+            key = f"conf{conf}_batch{bs}" if group == "all" else f"{group}_conf{conf}_batch{bs}"
             res = {}
 
             def run_ultra(model):

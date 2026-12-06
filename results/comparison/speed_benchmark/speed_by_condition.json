@@ -1,0 +1,248 @@
+{
+  "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+  "images_per_group": 256,
+  "torch": "2.11.0+cu128",
+  "results": {
+    "clear_conf0.25_batch1": {
+      "YOLO11s": {
+        "ms_per_image_median": 8.423,
+        "ms_per_image_mean": 8.404,
+        "ms_per_image_p90": 8.456,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.664,
+          "inference": 8.249,
+          "postprocess": 0.973
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 30.151,
+        "ms_per_image_mean": 30.241,
+        "ms_per_image_p90": 30.416,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.667,
+          "inference": 30.71,
+          "postprocess": 0.416
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 20.915,
+        "ms_per_image_mean": 20.976,
+        "ms_per_image_p90": 21.261,
+        "calls": 256
+      }
+    },
+    "clear_conf0.25_batch16": {
+      "YOLO11s": {
+        "ms_per_image_median": 2.347,
+        "ms_per_image_mean": 2.492,
+        "ms_per_image_p90": 2.773,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.218,
+          "inference": 0.936,
+          "postprocess": 0.61
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 6.672,
+        "ms_per_image_mean": 6.677,
+        "ms_per_image_p90": 6.699,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.32,
+          "inference": 5.02,
+          "postprocess": 0.312
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 12.731,
+        "ms_per_image_mean": 12.756,
+        "ms_per_image_p90": 13.051,
+        "calls": 16
+      }
+    },
+    "rainy_conf0.25_batch1": {
+      "YOLO11s": {
+        "ms_per_image_median": 7.914,
+        "ms_per_image_mean": 7.917,
+        "ms_per_image_p90": 7.977,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 0.851,
+          "inference": 7.31,
+          "postprocess": 0.906
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 29.809,
+        "ms_per_image_mean": 29.861,
+        "ms_per_image_p90": 29.978,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.332,
+          "inference": 29.525,
+          "postprocess": 0.395
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 20.176,
+        "ms_per_image_mean": 20.187,
+        "ms_per_image_p90": 20.249,
+        "calls": 256
+      }
+    },
+    "rainy_conf0.25_batch16": {
+      "YOLO11s": {
+        "ms_per_image_median": 2.264,
+        "ms_per_image_mean": 2.264,
+        "ms_per_image_p90": 2.281,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.233,
+          "inference": 0.934,
+          "postprocess": 0.605
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 6.671,
+        "ms_per_image_mean": 6.677,
+        "ms_per_image_p90": 6.716,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.294,
+          "inference": 5.0,
+          "postprocess": 0.309
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 12.468,
+        "ms_per_image_mean": 12.479,
+        "ms_per_image_p90": 12.501,
+        "calls": 16
+      }
+    },
+    "night_conf0.25_batch1": {
+      "YOLO11s": {
+        "ms_per_image_median": 7.889,
+        "ms_per_image_mean": 7.891,
+        "ms_per_image_p90": 8.003,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.38,
+          "inference": 7.575,
+          "postprocess": 0.909
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 29.879,
+        "ms_per_image_mean": 29.934,
+        "ms_per_image_p90": 30.153,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.337,
+          "inference": 28.879,
+          "postprocess": 0.395
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 20.256,
+        "ms_per_image_mean": 20.273,
+        "ms_per_image_p90": 20.356,
+        "calls": 256
+      }
+    },
+    "night_conf0.25_batch16": {
+      "YOLO11s": {
+        "ms_per_image_median": 2.244,
+        "ms_per_image_mean": 2.245,
+        "ms_per_image_p90": 2.284,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 0.723,
+          "inference": 0.938,
+          "postprocess": 0.606
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 6.661,
+        "ms_per_image_mean": 6.73,
+        "ms_per_image_p90": 6.73,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.303,
+          "inference": 5.005,
+          "postprocess": 0.309
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 12.489,
+        "ms_per_image_mean": 12.56,
+        "ms_per_image_p90": 12.605,
+        "calls": 16
+      }
+    },
+    "snowy_conf0.25_batch1": {
+      "YOLO11s": {
+        "ms_per_image_median": 7.894,
+        "ms_per_image_mean": 7.902,
+        "ms_per_image_p90": 7.935,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 0.842,
+          "inference": 7.381,
+          "postprocess": 0.887
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 29.687,
+        "ms_per_image_mean": 29.764,
+        "ms_per_image_p90": 29.953,
+        "calls": 256,
+        "ultralytics_split": {
+          "preprocess": 1.323,
+          "inference": 28.77,
+          "postprocess": 0.403
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 20.137,
+        "ms_per_image_mean": 20.155,
+        "ms_per_image_p90": 20.229,
+        "calls": 256
+      }
+    },
+    "snowy_conf0.25_batch16": {
+      "YOLO11s": {
+        "ms_per_image_median": 2.266,
+        "ms_per_image_mean": 2.263,
+        "ms_per_image_p90": 2.278,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 0.704,
+          "inference": 0.933,
+          "postprocess": 0.629
+        }
+      },
+      "RT-DETR-L": {
+        "ms_per_image_median": 6.652,
+        "ms_per_image_mean": 6.665,
+        "ms_per_image_p90": 6.718,
+        "calls": 16,
+        "ultralytics_split": {
+          "preprocess": 1.281,
+          "inference": 5.0,
+          "postprocess": 0.31
+        }
+      },
+      "Faster R-CNN": {
+        "ms_per_image_median": 12.482,
+        "ms_per_image_mean": 12.483,
+        "ms_per_image_p90": 12.505,
+        "calls": 16
+      }
+    }
+  },
+  "ultralytics": "8.4.218"
+}
