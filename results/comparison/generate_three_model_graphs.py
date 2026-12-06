@@ -165,7 +165,8 @@ def save_latency_chart(data: dict[str, dict[str, dict[str, float]]]) -> None:
     # Per-condition benchmark: 256 images from each condition group, same layout as condition_metrics.png
     bench = json.loads(SPEED_BY_CONDITION.read_text())["results"]
     order = ["clear", "rainy", "night", "snowy"]
-    panels = [(1, "Batch 1 (one image at a time)"), (16, "Batch 16")]
+    panels = [(1, "One image at a time (batch size 1): real-time latency"),
+              (16, "16 images at a time (batch size 16): time per image")]
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), sharey=True)
     x = np.arange(len(order))
     width = 0.24
