@@ -14,6 +14,9 @@
 # Continuation: RUN=<new run> INIT=<old run>/weights/best.pt FIT_HOURS=0 bash submit.sh train 39 3
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR}/env.sh"
+# A spare chained job after a finished run exits at once instead of re-running evaluation.
+if [ -f "$RUN/out/ALL_DONE" ]; then echo "already finished: $RUN/out/ALL_DONE"; exit 0; fi
+echo "run $RUN account ${SLURM_JOB_ACCOUNT:-?} epochs ${EPOCHS:-12} lr0 ${LR0:-default} patience ${PATIENCE:-10} fit_hours ${FIT_HOURS:-0} init ${INIT:-none}"
 module load python/3.11.5
 source "$VENV/bin/activate"
 nvidia-smi -L
@@ -25,14 +28,18 @@ if [ -n "${FINISH_BY:-}" ]; then
 fi
 if [ ! -f "$RUN/DONE" ]; then
   python train.py --data "$DATA" --images "$IMAGES" --run "$RUN" --epochs "${EPOCHS:-12}" \
-    --accum "${ACCUM:-1}" --resume --fit-hours "${FIT_HOURS:-5.9}" --max-hours 6.9 \
-    ${INIT:+--init-weights "$INIT"} ${LR0:+--lr0 "$LR0"}
+    --accum "${ACCUM:-1}" --resume --fit-hours "${FIT_HOURS:-0}" --max-hours "${MAX_HOURS:-6.9}" \
+    --patience "${PATIENCE:-10}" \
+    ${INIT:+--init-weights "$INIT"} ${LR0:+--lr0 "$LR0"} ${WARMUP:+--warmup-iters "$WARMUP"} \
+    ${LIMIT_TRAIN:+--limit-train "$LIMIT_TRAIN"} ${VAL_LIMIT:+--val-limit "$VAL_LIMIT"}
 fi
 [ -f "$RUN/DONE" ] || { echo "training not finished; resubmit to resume"; exit 0; }
 OUT="$RUN/out"
+if [ -n "${SKIP_EVAL:-}" ]; then mkdir -p "$OUT"; touch "$OUT/ALL_DONE"; echo "SKIP_EVAL: done"; exit 0; fi
 mkdir -p "$OUT/training"
 python evaluate_conditions.py all --data "$DATA" --images "$IMAGES" --weights "$RUN/weights/best.pt" \
   --out "$OUT/condition_evaluation" --team-out "$OUT/predictions.json"
 cp "$RUN/results.csv" "$RUN/args.json" "$OUT/training/"
 python generate_plots.py --run "$RUN" --deliverables "$OUT"
+touch "$OUT/ALL_DONE"
 echo "ALL DONE: $OUT"

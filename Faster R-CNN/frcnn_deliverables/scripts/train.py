@@ -28,6 +28,8 @@ import functools
 import itertools
 import json
 import math
+import os
+import sys
 import time
 from pathlib import Path
 
@@ -69,6 +71,8 @@ def parse():
     ap.add_argument("--fit-hours", type=float, default=0,
                     help="after epoch 1, lower --epochs so the whole run fits in this many hours "
                          "(one 8 h job, no re-queueing); the lr schedule follows the new count")
+    ap.add_argument("--save-every", type=int, default=10,
+                    help="keep weights/epoch{N}.pt only every N epochs and the final one (scratch file quota)")
     ap.add_argument("--max-hours", type=float, default=0,
                     help="stop cleanly after an epoch if the next one would not finish in time "
                          "(Great Lakes course jobs are capped at 8 h; the next chained job resumes)")
@@ -80,10 +84,14 @@ def _worker_init(seed, worker_id):
 
 
 def loader(ds, batch, workers, shuffle, seed):
+    # Training order comes from a sampler keyed on (seed, epoch) via set_epoch(), so a
+    # resumed job sees exactly the order an uninterrupted run would have seen.
+    sampler = (torch.utils.data.DistributedSampler(ds, num_replicas=1, rank=0, shuffle=True,
+                                                   seed=seed, drop_last=False) if shuffle else None)
     g = torch.Generator()
     g.manual_seed(seed)
     return torch.utils.data.DataLoader(
-        ds, batch_size=batch, shuffle=shuffle, num_workers=workers, collate_fn=collate,
+        ds, batch_size=batch, sampler=sampler, shuffle=False, num_workers=workers, collate_fn=collate,
         pin_memory=True, persistent_workers=workers > 0, generator=g,
         worker_init_fn=functools.partial(_worker_init, seed))
 
@@ -99,6 +107,18 @@ def validate(model, dl, records_by_name, device, amp):
     return summarize(stats)
 
 
+def atomic_save(obj, path):
+    """Write to a temp file, then rename: a kill mid-save never leaves a corrupt checkpoint."""
+    tmp = Path(str(path) + ".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
+# Settings that define the training schedule; a resumed job must match the checkpoint exactly.
+SCHEDULE_KEYS = ["epochs", "lr0", "lrf", "batch", "accum", "seed", "patience", "warmup_iters",
+                 "momentum", "weight_decay", "imgsz", "limit_train", "train_split"]
+
+
 def main():
     a = parse()
     seed_everything(a.seed)
@@ -106,7 +126,6 @@ def main():
     amp = not a.no_amp and device.type == "cuda"
     run = Path(a.run)
     (run / "weights").mkdir(parents=True, exist_ok=True)
-    (run / "args.json").write_text(json.dumps(vars(a), indent=2))
 
     train_recs = load_annotations(Path(a.data) / f"annotations_{a.train_split}.json")
     val_recs = load_annotations(Path(a.data) / "annotations_val.json")
@@ -140,8 +159,14 @@ def main():
         opt.load_state_dict(ck["optimizer"])
         scaler.load_state_dict(ck["scaler"])
         start, best, best_epoch, elapsed = ck["epoch"] + 1, ck["best"], ck["best_epoch"], ck["elapsed"]
-        a.epochs = ck["args"].get("epochs", a.epochs)   # keep the count fixed after epoch 1
-        print(f"resumed at epoch {start + 1}, best fitness {best:.4f}")
+        bad = {k: (ck["args"].get(k), getattr(a, k)) for k in SCHEDULE_KEYS
+               if k in ck["args"] and ck["args"][k] != getattr(a, k)}
+        if bad:
+            print("refusing to resume: this job's settings differ from the checkpoint "
+                  "(checkpoint, this job): " + ", ".join(f"{k}={v}" for k, v in bad.items()))
+            sys.exit(2)
+        print(f"resumed at epoch {start + 1}/{a.epochs}, best fitness {best:.4f} (epoch {best_epoch + 1}), "
+              f"schedule check passed")
     elif a.init_weights:   # comma-separated: start from the candidate with the best val fitness
         cands = [(p, torch.load(p, map_location="cpu", weights_only=False))
                  for p in a.init_weights.split(",") if Path(p).exists()]
@@ -150,6 +175,9 @@ def main():
             print(f"init candidate {p}: fitness {fitness(c['metrics']):.4f}")
         model.load_state_dict(ck0["model"])
         print(f"initialized from {pick}; fresh optimizer and schedule")
+    # per-job RNG stream continues from where the run is, not from job 1's draws
+    seed_everything(a.seed + start)
+    (run / "args.json").write_text(json.dumps(vars(a), indent=2))
 
     results_csv = run / "results.csv"
     fields = ["epoch", "time", "train/loss_classifier", "train/loss_box_reg",
@@ -173,6 +201,7 @@ def main():
                 (run / "CONTINUE").write_text(str(epoch))
                 return
         e0 = time.time()
+        train_dl.sampler.set_epoch(epoch)
         model.train()
         t0 = time.time()
         sums, n = {}, 0
@@ -218,6 +247,17 @@ def main():
         f = fitness(m)
         print(f"epoch {epoch + 1}: train {train_s / 60:.1f} min, val P {m['precision']:.3f} "
               f"R {m['recall']:.3f} mAP50 {m['mAP50']:.4f} mAP50-95 {m['mAP50-95']:.4f}", flush=True)
+        if f > best:
+            best, best_epoch = f, epoch
+        ck = {"model": model.state_dict(), "optimizer": opt.state_dict(),
+              "scaler": scaler.state_dict(), "epoch": epoch, "best": best,
+              "best_epoch": best_epoch, "elapsed": elapsed, "metrics": m, "args": vars(a)}
+        if best_epoch == epoch:
+            atomic_save({"model": model.state_dict(), "epoch": epoch, "metrics": m}, run / "weights/best.pt")
+        if (epoch + 1) % a.save_every == 0 or epoch + 1 == a.epochs:
+            atomic_save({"model": model.state_dict(), "epoch": epoch, "metrics": m},
+                        run / f"weights/epoch{epoch + 1}.pt")
+        atomic_save(ck, run / "weights/last.pt")   # last.pt last: it is the resume point
         with open(results_csv, "a", newline="") as fh:
             csv.writer(fh).writerow([
                 epoch + 1, round(elapsed, 2),
@@ -226,15 +266,6 @@ def main():
                 round(m["precision"], 5), round(m["recall"], 5),
                 round(m["mAP50"], 5), round(m["mAP50-95"], 5), round(lr, 6)])
 
-        if f > best:
-            best, best_epoch = f, epoch
-        ck = {"model": model.state_dict(), "optimizer": opt.state_dict(),
-              "scaler": scaler.state_dict(), "epoch": epoch, "best": best,
-              "best_epoch": best_epoch, "elapsed": elapsed, "metrics": m, "args": vars(a)}
-        torch.save(ck, run / "weights/last.pt")
-        torch.save({"model": model.state_dict(), "epoch": epoch, "metrics": m}, run / f"weights/epoch{epoch + 1}.pt")
-        if best_epoch == epoch:
-            torch.save({"model": model.state_dict(), "epoch": epoch, "metrics": m}, run / "weights/best.pt")
         epoch_secs.append(time.time() - e0)
         if a.fit_hours and epoch == 0:
             fit = max(1, int((a.fit_hours * 3600 - (time.time() - job_start)) // epoch_secs[0]) + 1)
@@ -242,7 +273,7 @@ def main():
                 print(f"epoch took {epoch_secs[0] / 60:.1f} min; setting epochs {a.epochs} -> {fit} to fit {a.fit_hours} h")
                 a.epochs = fit
                 ck["args"] = vars(a)
-                torch.save(ck, run / "weights/last.pt")
+                atomic_save(ck, run / "weights/last.pt")
                 (run / "args.json").write_text(json.dumps(vars(a), indent=2))
         if epoch - best_epoch >= a.patience:
             print(f"early stop: no improvement for {a.patience} epochs")
