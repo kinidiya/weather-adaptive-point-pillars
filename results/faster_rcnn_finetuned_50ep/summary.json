@@ -1,0 +1,78 @@
+{
+  "images": 1600,
+  "model": "faster_rcnn_finetuned_50ep",
+  "weights": "torchvision Faster R-CNN R50-FPN v2, COCO start, fine-tuned on BDD100K train (epoch 46)",
+  "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+  "input_size": "long side 640",
+  "confidence": 0.25,
+  "iou": 0.5,
+  "mAP": 0.2551,
+  "mAP50": 0.475,
+  "AP50_per_class": {
+    "bicycle": 0.3365,
+    "bus": 0.5224,
+    "car": 0.74,
+    "motorcycle": 0.4593,
+    "person": 0.5381,
+    "traffic light": 0.6051,
+    "train": 0.0,
+    "truck": 0.5981
+  },
+  "precision": 0.5453,
+  "recall": 0.732,
+  "tp": 17935,
+  "fp": 14955,
+  "fn": 6567,
+  "mean_inference_ms": 19.53,
+  "timing_note": "batch-1 forward on NVIDIA A100 80GB PCIe MIG 3g.40gb, one figure for every image",
+  "by_condition": {
+    "nighttime": {
+      "images": 400,
+      "mAP": 0.2507,
+      "mAP50": 0.5111,
+      "precision": 0.5032,
+      "recall": 0.7348,
+      "tp": 4074,
+      "fp": 4022,
+      "fn": 1470,
+      "mean_inference_ms": 19.53
+    },
+    "rainy": {
+      "images": 400,
+      "mAP": 0.3363,
+      "mAP50": 0.6043,
+      "precision": 0.5519,
+      "recall": 0.741,
+      "tp": 4504,
+      "fp": 3657,
+      "fn": 1574,
+      "mean_inference_ms": 19.53
+    },
+    "clear": {
+      "images": 400,
+      "mAP": 0.2994,
+      "mAP50": 0.5428,
+      "precision": 0.5586,
+      "recall": 0.7265,
+      "tp": 4473,
+      "fp": 3535,
+      "fn": 1684,
+      "mean_inference_ms": 19.53
+    },
+    "other": {
+      "images": 400,
+      "mAP": 0.2542,
+      "mAP50": 0.4607,
+      "precision": 0.5663,
+      "recall": 0.7265,
+      "tp": 4884,
+      "fp": 3741,
+      "fn": 1839,
+      "mean_inference_ms": 19.53
+    }
+  },
+  "predictions": "results/faster_rcnn_finetuned_50ep/predictions.json",
+  "predictions_lowconf": "results/faster_rcnn_finetuned_50ep/predictions_lowconf.json",
+  "ground_truth": "results/faster_rcnn_finetuned_50ep/ground_truth.json",
+  "note": "mAP from every box down to 0.001 (predictions_lowconf.json), precision/recall at 0.25, as for the other tracks"
+}

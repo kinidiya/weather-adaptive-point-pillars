@@ -48,6 +48,8 @@ Each stage starts from the previous best weights with a fresh lr schedule (warm 
 - Stage a: 13 epochs (total 24), val mAP50 0.496, mAP50-95 0.262 (kept previous, 0.263)
 - Stage b: 18 epochs (total 42), val mAP50 0.481, mAP50-95 0.254 (kept previous, 0.263)
 
+**Clean 50-epoch run (2026-12-08, jobs 481267-481270).** One linear schedule from COCO (lr0 0.01 to 0.000298 at epoch 50, patience 50) across four chained jobs, no warm restarts. Best epoch 46: val mAP50 0.487, mAP50-95 0.2556, below the 11-epoch 0.2633, so the 11-epoch weights stay the deliverable. Per condition (mAP50-95): clear 0.246, rainy 0.264, snowy 0.238, night 0.234. At this setup Faster R-CNN saturates near 0.26 by about 11 epochs; extra epochs at a slower decay do not close the gap to YOLO11s. Curve in `training/results_50ep_history.csv`, per-condition table in `training/condition_results_50ep.csv`, team-schema files in `results/faster_rcnn_finetuned_50ep/`.
+
 ## Layout
 
 - `scripts/common.py`: classes, dataset, model, Ultralytics-equivalent metrics

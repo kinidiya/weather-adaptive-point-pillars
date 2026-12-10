@@ -1,0 +1,64 @@
+{
+  "model": "faster_rcnn_finetuned_50ep",
+  "confidence": 0.25,
+  "iou": 0.5,
+  "snow_rule": "weather snowy and timeofday not night. Snowy nights stay in night.",
+  "inference_ms_note": "batch-1 forward on NVIDIA A100 80GB PCIe MIG 3g.40gb, one figure for every image",
+  "conditions": {
+    "night": {
+      "images": 400,
+      "mAP": 0.2507,
+      "mAP50": 0.5111,
+      "precision": 0.5032,
+      "recall": 0.7348,
+      "tp": 4074,
+      "fp": 4022,
+      "fn": 1470,
+      "mean_inference_ms": 19.53
+    },
+    "clear": {
+      "images": 400,
+      "mAP": 0.2994,
+      "mAP50": 0.5428,
+      "precision": 0.5586,
+      "recall": 0.7265,
+      "tp": 4473,
+      "fp": 3535,
+      "fn": 1684,
+      "mean_inference_ms": 19.53
+    },
+    "rain": {
+      "images": 400,
+      "mAP": 0.3363,
+      "mAP50": 0.6043,
+      "precision": 0.5519,
+      "recall": 0.741,
+      "tp": 4504,
+      "fp": 3657,
+      "fn": 1574,
+      "mean_inference_ms": 19.53
+    },
+    "other": {
+      "images": 400,
+      "mAP": 0.2542,
+      "mAP50": 0.4607,
+      "precision": 0.5663,
+      "recall": 0.7265,
+      "tp": 4884,
+      "fp": 3741,
+      "fn": 1839,
+      "mean_inference_ms": 19.53
+    },
+    "snow": {
+      "images": 400,
+      "mAP": 0.2363,
+      "mAP50": 0.4518,
+      "precision": 0.5427,
+      "recall": 0.7265,
+      "tp": 4668,
+      "fp": 3934,
+      "fn": 1757,
+      "mean_inference_ms": 19.53
+    }
+  }
+}
